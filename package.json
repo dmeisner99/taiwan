@@ -1,0 +1,2 @@
+{ "name": "taiwan-strait-weather-gauge", "private": true, "type": "commonjs", "engines": { "node": ">=20" },
+  "scripts": { "update": "node scripts/update.mjs", "climatology": "node scripts/climatology.mjs", "test": "node --test" } }

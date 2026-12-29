@@ -1,0 +1,5 @@
+{
+  "north":   { "name": "North",   "sea": [25.0, 120.5], "land": [25.08, 121.23], "stations": ["RCTP", "RCSS"] },
+  "central": { "name": "Central", "sea": [24.0, 119.5], "land": [24.26, 120.62], "stations": ["RCMQ"] },
+  "south":   { "name": "South",   "sea": [23.0, 119.5], "land": [22.58, 120.35], "stations": ["RCKH", "RCNN", "RCQC"] }
+}

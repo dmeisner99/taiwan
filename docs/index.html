@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiwan Strait weather gauge</title>
+<meta name="claude:search" content="A weather gauge for the Taiwan Strait. A dial and a nine-day strip rate how far sea, wind and visibility would allow a landing and other weather-dependent operations, by zone. Limits can be edited. Blue, buff and magenta like a nautical chart.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+/* Nautical chart: shallow-water blue, land buff, magenta for warnings */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1b20);--ink:light-dark(#12212b,#f2eee1);--soft:light-dark(#465862,#b4bfc0);--sea:light-dark(#a9dcec,#134450);--land:light-dark(#f7e6ae,#3b331d);--mag:light-dark(#a8126a,#ff78b8);--rule:light-dark(#12212b33,#f2eee133);--c0:light-dark(#e9e6df,#26343a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2{line-height:1.08;margin:0;font-weight:760;font-stretch:85%}h2{font-size:clamp(26px,4vw,36px)}p{margin:.6em 0;max-width:66ch}small,.s{font-size:14px;color:var(--soft)}a{color:inherit}
+button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.b0{--f:var(--c0)}.b1{--f:color-mix(in oklab,var(--mag) 22%,var(--c0))}.b2{--f:color-mix(in oklab,var(--mag) 42%,var(--c0))}.b3{--f:color-mix(in oklab,var(--mag) 74%,var(--c0))}.b4{--f:var(--mag)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--sea)}.hero h1{font-size:20px;font-stretch:100%;font-weight:650}
+.tabs{display:flex;gap:6px;margin:14px 0 0}.tabs button{flex:1;min-height:52px;border:1.5px solid var(--ink);background:none;border-radius:6px;line-height:1.15;padding:6px;cursor:pointer;font-weight:650}.tabs button span{display:block;font-weight:400;font-size:13px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.top{display:grid;gap:8px 48px;align-items:center;margin-top:10px}@media(min-width:760px){.top{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+#dial{display:block;width:100%;max-width:470px;margin:auto}#dial path{fill:none;stroke:var(--f);stroke-width:26}#needle{stroke:var(--ink);stroke-width:4;stroke-linecap:round;transition:transform .5s}
+.hero .word{font-size:clamp(38px,8vw,60px);line-height:1;font-weight:780;font-stretch:80%;margin:0}.spell{position:relative;height:22px;border:1.5px solid var(--ink);border-radius:4px;margin:16px 0 6px;overflow:hidden}.spell i{position:absolute;inset:0 auto 0 0;background:var(--mag)}
+#warn{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;margin:0 0 14px;max-width:none}#warn:empty{display:none}
+</style>
+<section class="hero band"><div class="in">
+<p id="warn" role="status"></p>
+<h1>Taiwan Strait weather gauge</h1>
+<div class="tabs" id="tabs" role="group" aria-label="Zone"></div>
+<div class="top"><svg id="dial" viewBox="0 0 240 134" role="img" aria-label="Landing weather dial"></svg>
+<div><p class="word" id="word">Loading</p><p id="why"></p><div class="spell"><i id="bar" style="width:0"></i></div><p id="spell" style="margin-top:0"></p><p class="s" id="stamp"></p></div></div>
+</div></section>
+<style>
+#strip{display:grid;gap:12px;margin-top:20px}.row b{display:flex;justify-content:space-between;font-weight:600;font-size:15px}.row b span{font-weight:400;color:var(--soft)}
+.cells{display:flex;height:22px;border-radius:4px;overflow:hidden}.cells i{flex:1;background:var(--f)}.cells i.on{box-shadow:inset 0 0 0 1.5px var(--ink)}.row.main .cells{height:36px}
+#wave{display:block;width:100%;height:112px;margin-top:18px}#wave text{font-size:13px;fill:var(--soft)}
+#days{display:flex;font-size:13px;color:var(--soft);margin-top:6px}#days span{white-space:nowrap;overflow:hidden}
+#scrub{width:100%;height:44px;accent-color:var(--mag);margin:4px 0 0}
+#read{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px 18px;border-block:1.5px solid var(--ink);padding:14px 0}#read strong{display:block;font-size:24px;line-height:1.1;font-stretch:85%}#read .t{grid-column:1/-1;font-weight:650}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--f);margin-inline-end:6px;vertical-align:-2px}
+</style>
+<section class="band"><div class="in">
+<h2>Next nine days</h2>
+<div class="key s"><span class="b0">0, shut</span><span class="b1">1–24</span><span class="b2">25–49</span><span class="b3">50–74, workable</span><span class="b4">75–100</span></div>
+<svg id="wave" role="img" aria-label="Forecast wave height"></svg>
+<div id="strip"></div><div id="days" aria-hidden="true"></div>
+<input type="range" id="scrub" min="0" value="0" aria-label="Move through the forecast">
+<div id="read" aria-live="polite"></div>
+<p class="s">An operation scores as its worst factor. A full landing scores as the worst of ship crossing, beach landing and barge offload, because it needs all three together.</p>
+</div></section>
+<style>
+.season{background:var(--land)}#months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;height:220px;margin-top:22px}
+#months div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}#months i{background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}#months .c i{background:var(--mag)}#months .c span{font-weight:750}
+</style>
+<section class="season band"><div class="in">
+<h2>October is rougher than its reputation</h2>
+<p>April and October are the months most often named for an invasion. This is the share of days, 2006–2025, that fell inside a calm spell of three days or more in the <span id="zn"></span> zone.</p>
+<div id="months"></div>
+<p class="s">Calm means a daily peak of at most 1.2 m waves and 16.5 knots of wind, where barge offload scores 50. Typhoon wind and waves are included; fog, rain and tides are not. These bars don't change with the limits below. Percent of days, ERA5 reanalysis.</p>
+</div></section>
+<style>
+.op{border-top:1px solid var(--rule);padding:16px 0}.op h3{margin:0;font-size:18px}.op p{margin:4px 0 10px}.f{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:8px;align-items:center;margin-top:6px}.f input,#need{width:100%;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px}
+.act{min-height:44px;border:1.5px solid var(--ink);border-radius:6px;background:none;padding:0 16px;font-weight:650;cursor:pointer}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:650}
+.two{display:grid;gap:32px 56px}@media(min-width:860px){.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}code{font-size:14px;overflow-wrap:anywhere}li{margin:.4em 0}ul{padding-inline-start:1.1em}
+</style>
+<section class="band"><div class="in two">
+<div><h2>Set your own limits</h2>
+<p>Most of these are judgment calls. Change any of them and the page rescores at once. Your changes stay in this browser.</p>
+<p><label for="need">Hours of workable weather a landing needs</label><input id="need" type="number" inputmode="numeric" min="3" max="216" step="3" style="max-width:120px;display:block;margin-top:6px"></p>
+<div id="ops"></div><button class="act" id="reset">Restore defaults</button></div>
+<div><h2>What this can't tell you</h2>
+<ul><li>Workable weather is not a sign of intent. It only says the weather wouldn't stop an attempt.</li>
+<li>Waves are model values for one point in each zone, not buoy readings. Surf at a beach can be better or worse.</li>
+<li>Airport reports count only toward the current reading. After that, air operations are scored on wind and, for about the first three days, sea fog. Low cloud isn't forecast, so those later scores run optimistic.</li>
+<li>Tides, currents, rain and darkness aren't scored.</li>
+<li>Forecasts beyond about five days are weak.</li></ul>
+<h3>Airport reports used</h3><div id="obs"></div>
+<h3>Sources</h3><p class="s">Waves: Open-Meteo marine forecast (CC BY 4.0). Wind and fog: MET Norway (CC BY 4.0). Airport reports: NOAA Aviation Weather Center. Typhoon warnings: Joint Typhoon Warning Center. History: ERA5 through Open-Meteo.</p></div>
+</div></section>
+<script src="score.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY="strait-gauge-limits-1",esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const F={wave:["Waves","m",.1],wind:["Wind at sea","kn",1],landWind:["Wind ashore","kn",1],vis:["Visibility","km",.5],ceil:["Cloud base","ft",100],fog:["Fog cover","%",5]};
+const why={wave:"waves",wind:"wind at sea",landWind:"wind ashore",vis:"visibility",ceil:"low cloud",fog:"fog"};
+const bin=s=>s==null?"b0":s<=0?"b0":s<25?"b1":s<50?"b2":s<75?"b3":"b4",num=s=>s==null?"–":Math.round(s);
+let D,L,L0,Z,C,zone,sel=0,R;
+const when=(i,o={weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",...o}).format(new Date(Date.parse(D.start)+i*D.stepHours*36e5));
+const calc=()=>{R={};for(const id in D.zones){const z=D.zones[id],n=z.wave.length,conds=[...Array(n).keys()].map(i=>Gauge.condition(z,i));
+ const land=conds.map(c=>Gauge.scoreLanding(L,c)),ops={};for(const o in L.ops)ops[o]=conds.map(c=>Gauge.scoreOp(L.ops[o],c));
+ R[id]={conds,land,ops,spell:Gauge.longestSpell(land.map(x=>x.score),L.workable,D.stepHours)}}};
+const arc=(a,b)=>{const p=t=>{const r=Math.PI*(1-t/100);return[120+96*Math.cos(r),120-96*Math.sin(r)].map(x=>x.toFixed(2)).join()};return`M${p(a)}A96,96 0 0 1 ${p(b)}`};
+$("dial").innerHTML=[[0,.6,"b0"],[1.6,24.4,"b1"],[25.6,49.4,"b2"],[50.6,74.4,"b3"],[75.6,100,"b4"]].map(([a,b,c])=>`<path class="${c}" d="${arc(a,b)}"/>`).join("")+`<line id="needle" x1="120" y1="120" x2="36" y2="120" style="transform-origin:120px 120px"/><circle cx="120" cy="120" r="8" fill="var(--ink)"/>`;
+const drawWave=()=>{if(!R)return;const s=$("wave"),w=s.clientWidth,h=112,v=D.zones[zone].wave,n=v.length,top=Math.max(4,...v)*1.08,x=i=>(i+.5)*w/n,y=a=>h-4-(h-20)*a/top,stop=L.ops.pier.wave[1],pts=v.map((a,i)=>a==null?"":`${x(i).toFixed(1)},${y(a).toFixed(1)}`).filter(Boolean).join(" ");
+ s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.innerHTML=`<polygon points="${x(0)},${h-4} ${pts} ${x(n-1)},${h-4}" fill="var(--sea)"/><polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="0" x2="${w}" y1="${y(stop)}" y2="${y(stop)}" stroke="var(--mag)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="0" y="12">Wave height, up to ${Math.max(...v).toFixed(1)} m. Dashed: ${stop} m, barge offload stops</text><line x1="${x(sel)}" x2="${x(sel)}" y1="18" y2="${h}" stroke="var(--ink)"/>`};
+const read=()=>{const r=R[zone],c=r.conds[sel],l=r.land[sel];document.querySelectorAll(".cells i.on").forEach(e=>e.classList.remove("on"));document.querySelectorAll(".cells").forEach(e=>e.children[sel].classList.add("on"));
+ const put=(k,v,u)=>v==null?"":`<div><strong>${esc(v)}${u}</strong><small>${k}</small></div>`;
+ $("read").innerHTML=`<div class="t">${sel?when(sel):"Now"}${sel?" Taiwan time":""}</div>`+put("Full landing",num(l.score),"")+Object.keys(L.ops).filter(o=>!L.landing.includes(o)).map(o=>put(esc(L.ops[o].name),num(r.ops[o][sel].score),"")).join("")+put("Waves",c.wave," m")+put("Wind at sea",c.wind==null?null:Math.round(c.wind)," kn")+put("Visibility",c.vis==null?null:c.vis>=10?"10+":c.vis," km")+put("Cloud base",c.ceil==null||c.ceil>=10000?null:c.ceil," ft");
+ $("scrub").setAttribute("aria-valuetext",`${when(sel)}, landing score ${num(l.score)}`);drawWave()};
+const draw=()=>{const r=R[zone],l=r.land[0],need=L.sustainHours,h=r.spell.hours,n=r.land.length;
+ $("tabs").innerHTML=Object.keys(D.zones).map(id=>`<button data-z="${id}" aria-pressed="${id===zone}">${esc(Z[id].name)}<span>${num(R[id].land[0].score)} now, ${R[id].spell.hours} h spell</span></button>`).join("");
+ $("needle").style.transform=`rotate(${1.8*(l.score??0)}deg)`;$("dial").setAttribute("aria-label",`Landing weather now scores ${num(l.score)} of 100 in the ${Z[zone].name} zone`);
+ $("word").textContent=l.score==null?"No reading":l.score<=0?"Shut now":l.score<L.workable?"Poor now":h>=need?"Open":"Open briefly";
+ $("why").textContent=l.score==null?"A needed value is missing.":l.score>=100?`Landing weather scores 100 of 100 in the ${Z[zone].name.toLowerCase()} zone.`:`Landing weather scores ${num(l.score)} of 100 in the ${Z[zone].name.toLowerCase()} zone, held down by ${new Intl.ListFormat("en").format(l.limits.map(f=>why[f]))}.`;
+ $("bar").style.width=Math.min(100,100*h/need)+"%";
+ $("spell").textContent=!h?`No workable spell in the next nine days. A landing is assumed to need ${need} hours.`:`Longest workable spell: ${h} hours of the ${need} a landing is assumed to need, ${r.spell.start?"from "+when(r.spell.start)+" Taiwan time":"starting now"}.`;
+ const row=(name,arr,cls,note)=>`<div class="row ${cls}"><b>${esc(name)}<span>${note}</span></b><div class="cells">${arr.map(x=>`<i class="${bin(x.score)}"></i>`).join("")}</div></div>`,open=a=>Math.round(100*a.filter(x=>x.score>=L.workable).length/a.length)+"% workable";
+ $("strip").innerHTML=row("Full landing",r.land,"main",open(r.land))+Object.keys(L.ops).map(o=>row(L.ops[o].name,r.ops[o],"",open(r.ops[o]))).join("");
+ const ds=[];for(let i=0;i<n;i++){const d=when(i,{weekday:"short",day:"numeric"});ds.length&&ds.at(-1)[0]===d?ds.at(-1)[1]++:ds.push([d,1])}
+ $("days").innerHTML=ds.map(([d,k])=>`<span style="flex:${k}">${k>4?esc(d.replace(/^\w+ ?/,m=>innerWidth<620?"":m)):""}</span>`).join("");
+ $("scrub").max=n-1;$("scrub").value=sel;$("zn").textContent=Z[zone].name.toLowerCase();
+ const m=C.zones[zone].run3,top=Math.max(...m);$("months").innerHTML=m.map((v,i)=>`<div class="${i===3||i===9?"c":""}"><span>${Math.round(v)}</span><i style="height:${(82*v/top).toFixed(1)}%"></i><span>${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[i][innerWidth<620?"slice":"toString"](...(innerWidth<620?[0,1]:[]))}</span></div>`).join("");
+ $("obs").innerHTML=D.zones[zone].obs.map(o=>`<p><code>${esc(o.raw)}</code></p>`).join("")||"<p>None in the last three hours.</p>";read()};
+const form=()=>{$("need").value=L.sustainHours;$("ops").innerHTML=Object.entries(L.ops).map(([o,v])=>`<div class="op"><h3>${esc(v.name)}</h3><p class="s">${esc(v.basis)}</p><div class="f s"><span></span><span>Good at</span><span>Stops at</span></div>${Object.keys(F).filter(f=>v[f]).map(f=>`<div class="f"><span>${F[f][0]}, ${F[f][1]}</span>${[0,1].map(k=>`<input type="number" inputmode="decimal" step="any" min="0" id="${o}-${f}-${k}" value="${v[f][k]}" aria-label="${esc(v.name)}, ${F[f][0]}, ${k?"stops at":"good at"}">`).join("")}</div>`).join("")}</div>`).join("")};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({need:L.sustainHours,ops:Object.fromEntries(Object.entries(L.ops).map(([o,v])=>[o,Object.fromEntries(Object.keys(F).filter(f=>v[f]).map(f=>[f,v[f]]))]))}))}catch{}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return;if(s.need>0)L.sustainHours=s.need;for(const o in s.ops)for(const f in s.ops[o])if(L.ops[o]?.[f]&&s.ops[o][f].every(Number.isFinite))L.ops[o][f]=s.ops[o][f]}catch{}};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){zone=b.dataset.z;draw();$("tabs").querySelector(`[data-z="${zone}"]`).focus()}};
+$("scrub").oninput=e=>{sel=+e.target.value;read()};
+$("strip").onclick=e=>{const c=e.target.closest(".cells");if(c){const b=c.getBoundingClientRect(),n=c.children.length;sel=Math.max(0,Math.min(n-1,Math.floor((e.clientX-b.left)/b.width*n)));$("scrub").value=sel;read()}};
+$("need").oninput=e=>{const v=+e.target.value;if(v>0){L.sustainHours=v;save();draw()}};
+$("ops").oninput=e=>{const[o,f,k]=e.target.id.split("-"),v=parseFloat(e.target.value);if(Number.isFinite(v)&&v>=0){L.ops[o][f][k]=v;save();calc();draw()}};
+$("reset").onclick=()=>{L=structuredClone(L0);try{localStorage.removeItem(KEY)}catch{}form();calc();draw()};
+const j=async p=>{const r=await fetch(p,{cache:"no-cache"});if(!r.ok)throw new Error(p+" "+r.status);return r.json()};
+(async()=>{try{[D,L0,Z,C]=await Promise.all(["data/latest.json","limits.json","zones.json","data/climatology.json"].map(j));L=structuredClone(L0);load();calc();
+ zone=Object.keys(R).sort((a,b)=>R[b].spell.hours-R[a].spell.hours||R[b].land[0].score-R[a].land[0].score)[0];form();draw();
+ const age=(Date.now()-Date.parse(D.generated))/36e5,w=[];if(age>12)w.push(`This reading is ${Math.round(age)} hours old. Conditions have changed since.`);if(D.storms===null)w.push("Typhoon warnings could not be checked.");else if(D.storms.length)w.push("Active in the western Pacific: "+D.storms.join(", ")+".");if(D.errors.length)w.push("Some feeds failed: "+D.errors.join("; ")+".");$("warn").textContent=w.join(" ");
+ $("stamp").textContent=`Read ${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",dateStyle:"medium",timeStyle:"short"}).format(new Date(D.generated))} Taiwan time.${D.storms?.length===0?" No typhoon warnings in the western Pacific.":""}`;
+ const ro=new ResizeObserver(drawWave);ro.observe($("wave"))}catch(e){$("word").textContent="No data";$("why").textContent="The weather data didn't load. "+e.message}})();
+}
+</script></body></html>

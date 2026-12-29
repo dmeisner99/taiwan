@@ -1,0 +1,20 @@
+{
+  "note": "Each factor is [good, stop]. At or better than good scores 100, at or worse than stop scores 0, straight line between. An operation scores as its worst factor.",
+  "workable": 50,
+  "sustainHours": 72,
+  "landing": ["crossing", "beach", "pier"],
+  "ops": {
+    "crossing": { "name": "Large-ship crossing", "wave": [2.5, 4.0], "wind": [27, 40],
+      "basis": "Assumption. 2.5 m is the top of sea state 4, the usual ceiling quoted for well-deck work on large amphibious ships." },
+    "beach": { "name": "Landing craft to beach", "wave": [1.25, 2.0], "wind": [15, 25], "vis": [5, 1], "fog": [10, 60],
+      "basis": "Assumption. 1.25 m is the top of sea state 3. Real surf limits depend on the craft and the beach." },
+    "pier": { "name": "Barge and pier offload", "wave": [0.9, 1.5], "wind": [13, 20],
+      "basis": "Based on the US floating pier used at Gaza: about 3 ft waves and 15 mph wind, with sea state 3 ending at 5 ft. China's barges stand on legs and may tolerate more." },
+    "airdrop": { "name": "Parachute drop", "landWind": [13, 20], "vis": [5, 1.5], "ceil": [1500, 600], "fog": [10, 60],
+      "basis": "13 knots is the US training limit for personnel drops. The stop value, cloud and visibility limits are assumptions." },
+    "helo": { "name": "Helicopter assault", "landWind": [25, 40], "vis": [5, 1.5], "ceil": [1000, 300], "fog": [10, 60],
+      "basis": "Assumption." },
+    "patrol": { "name": "Blockade patrols", "wave": [4, 7], "wind": [34, 56],
+      "basis": "Assumption. Included as a contrast: weather rarely stops large ships from patrolling." }
+  }
+}
