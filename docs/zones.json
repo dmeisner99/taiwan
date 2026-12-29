@@ -1,5 +1,5 @@
 {
-  "north": {"name": "North", "sea": [25.0, 120.5], "land": [25.08, 121.23], "stations": ["RCTP", "RCSS"], "buoys": {"46757B": "Hsinchu", "C6W08": "Matsu", "C6AH2": "Fugui Cape"}},
-  "central": {"name": "Central", "sea": [24.0, 119.5], "land": [24.26, 120.62], "stations": ["RCMQ"], "buoys": {"C6F01": "Taichung", "C6G01": "Changhua"}},
-  "south": {"name": "South", "sea": [23.0, 119.5], "land": [22.58, 120.35], "stations": ["RCKH", "RCNN", "RCQC"], "buoys": {"46735A": "Penghu", "C6W10": "Qimei", "46778A": "Qigu"}}
+  "north": {"name": "North", "sea": [25.0, 120.5], "coast": [24.7625, 120.8444], "land": [25.08, 121.23], "stations": ["RCTP", "RCSS"], "buoys": {"46757B": "Hsinchu", "C6W08": "Matsu", "C6AH2": "Fugui Cape"}},
+  "central": {"name": "Central", "sea": [24.0, 119.5], "coast": [24.2397, 120.4199], "land": [24.26, 120.62], "stations": ["RCMQ"], "buoys": {"C6F01": "Taichung", "C6G01": "Changhua"}},
+  "south": {"name": "South", "sea": [23.0, 119.5], "coast": [23.095, 120.0075], "land": [22.58, 120.35], "stations": ["RCKH", "RCNN", "RCQC"], "buoys": {"46778A": "Qigu", "46735A": "Penghu", "C6W10": "Qimei"}}
 }

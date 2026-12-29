@@ -7,7 +7,7 @@ const [START, END] = ["2006-01-01", "2025-12-31"];
 const MS_TO_KN = 1.943844;
 // Daily maxima at which barge offload, the strictest part, is just workable.
 const edge = ([good, stop]) => stop + ((good - stop) * limits.workable) / 100;
-const WAVE = edge(limits.ops.pier.wave), WIND = edge(limits.ops.pier.wind);
+const WAVE = edge(limits.ops.pier.coastWave), WIND = edge(limits.ops.pier.coastWind);
 const get = async (u) => {
   for (let i = 0; ; i++) {
     const r = await fetch(u);

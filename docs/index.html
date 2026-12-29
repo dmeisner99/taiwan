@@ -57,7 +57,7 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 <h2>October is rougher than its reputation</h2>
 <p>April and October are the months most often named for an invasion. This is the share of days, 2006–2025, that fell inside a calm spell of three days or more in the <span id="zn"></span> zone.</p>
 <div id="months"></div>
-<p class="s">Calm means a daily peak of at most <span id="cw"></span>, where barge offload is just workable. Typhoon wind and waves are included; fog, rain and tides are not. These bars don't change with the limits below. Percent of days. Waves: ERA5. Wind: NASA POWER.</p>
+<p class="s">Calm means a daily peak of at most <span id="cw"></span>, where barge offload is just workable. Typhoon wind and waves are included; fog, rain and tides are not. This is the open strait, so it understates calm days near shore. These bars don't change with the limits below. Percent of days. Waves: ERA5. Wind: NASA POWER.</p>
 </div></section>
 <style>
 .op{border-top:1px solid var(--rule);padding:16px 0}.op h3{margin:0;font-size:18px}.op p{margin:4px 0 10px}.f{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:8px;align-items:center;margin-top:6px}.f input,#need{width:100%;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px}
@@ -71,7 +71,7 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 <div id="ops"></div><button class="act" id="reset">Restore defaults</button></div>
 <div><h2>What this can't tell you</h2>
 <ul><li>Workable weather is not a sign of intent. It only says the weather wouldn't stop an attempt.</li>
-<li>Current waves come from a buoy when one is reporting. The forecast is a model for one point in each zone. Surf at a beach can be better or worse.</li>
+<li>Landings are scored on one near-shore point per zone and crossings on one mid-strait point. Current near-shore waves come from the buoy there when it is reporting; the forecast is a model. Surf at a beach can be better or worse.</li>
 <li>Airport reports count only toward the current reading. After that, air operations are scored on wind and, for about the first three days, sea fog. Low cloud isn't forecast, so those later scores run optimistic.</li>
 <li>Tides, currents, rain and darkness aren't scored.</li>
 <li>Forecasts beyond about five days are weak.</li></ul>
@@ -82,9 +82,9 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 <script src="score.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),KEY="strait-gauge-limits-2",esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const F={wave:["Waves","m",.1],wind:["Wind at sea","kn",1],landWind:["Wind ashore","kn",1],vis:["Visibility","km",.5],ceil:["Cloud base","ft",100],fog:["Fog cover","%",5]};
-const why={wave:"waves",wind:"wind at sea",landWind:"wind ashore",vis:"visibility",ceil:"low cloud",fog:"fog"};
+const $=i=>document.getElementById(i),KEY="strait-gauge-limits-3",esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const F={wave:["Waves, open strait","m",.1],coastWave:["Waves near shore","m",.1],wind:["Wind, open strait","kn",1],coastWind:["Wind near shore","kn",1],landWind:["Wind ashore","kn",1],vis:["Visibility","km",.5],ceil:["Cloud base","ft",100],fog:["Fog cover","%",5]};
+const why={wave:"open-strait waves",coastWave:"near-shore waves",wind:"open-strait wind",coastWind:"near-shore wind",landWind:"wind ashore",vis:"visibility",ceil:"low cloud",fog:"fog"};
 const bin=s=>s==null?"b0":s<=0?"b0":s<25?"b1":s<50?"b2":s<75?"b3":"b4",num=s=>s==null?"–":Math.round(s);
 let D,L,L0,Z,C,zone,sel=0,R;
 const when=(i,o={weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",...o}).format(new Date(Date.parse(D.start)+i*D.stepHours*36e5));
@@ -93,11 +93,11 @@ const calc=()=>{R={};for(const id in D.zones){const z=D.zones[id],n=z.wave.lengt
  R[id]={conds,land,ops,spell:Gauge.longestSpell(land.map(x=>x.score),L.workable,D.stepHours)}}};
 const arc=(a,b)=>{const p=t=>{const r=Math.PI*(1-t/100);return[120+96*Math.cos(r),120-96*Math.sin(r)].map(x=>x.toFixed(2)).join()};return`M${p(a)}A96,96 0 0 1 ${p(b)}`};
 $("dial").innerHTML=[[0,.6,"b0"],[1.6,24.4,"b1"],[25.6,49.4,"b2"],[50.6,74.4,"b3"],[75.6,100,"b4"]].map(([a,b,c])=>`<path class="${c}" d="${arc(a,b)}"/>`).join("")+`<line id="needle" x1="120" y1="120" x2="36" y2="120" style="transform-origin:120px 120px"/><circle cx="120" cy="120" r="8" fill="var(--ink)"/>`;
-const drawWave=()=>{if(!R)return;const s=$("wave"),w=s.clientWidth,h=112,v=D.zones[zone].wave,n=v.length,top=Math.max(4,...v)*1.08,x=i=>(i+.5)*w/n,y=a=>h-4-(h-20)*a/top,stop=L.ops.pier.wave[1],pts=v.map((a,i)=>a==null?"":`${x(i).toFixed(1)},${y(a).toFixed(1)}`).filter(Boolean).join(" ");
- s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.innerHTML=`<polygon points="${x(0)},${h-4} ${pts} ${x(n-1)},${h-4}" fill="var(--sea)"/><polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="0" x2="${w}" y1="${y(stop)}" y2="${y(stop)}" stroke="var(--mag)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="0" y="12">Wave height, up to ${Math.max(...v).toFixed(1)} m. Dashed: ${stop} m, barge offload stops</text><line x1="${x(sel)}" x2="${x(sel)}" y1="18" y2="${h}" stroke="var(--ink)"/>`};
+const drawWave=()=>{if(!R)return;const s=$("wave"),w=s.clientWidth,h=112,v=D.zones[zone].coastWave,n=v.length,top=Math.max(4,...v)*1.08,x=i=>(i+.5)*w/n,y=a=>h-4-(h-20)*a/top,stop=L.ops.pier.coastWave[1],pts=v.map((a,i)=>a==null?"":`${x(i).toFixed(1)},${y(a).toFixed(1)}`).filter(Boolean).join(" ");
+ s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.innerHTML=`<polygon points="${x(0)},${h-4} ${pts} ${x(n-1)},${h-4}" fill="var(--sea)"/><polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="0" x2="${w}" y1="${y(stop)}" y2="${y(stop)}" stroke="var(--mag)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="0" y="12">Near-shore waves, up to ${Math.max(...v).toFixed(1)} m. Dashed: ${stop} m, barge offload stops</text><line x1="${x(sel)}" x2="${x(sel)}" y1="18" y2="${h}" stroke="var(--ink)"/>`};
 const read=()=>{const r=R[zone],c=r.conds[sel],l=r.land[sel],wb=Gauge.buoyNow(D.zones[zone]);document.querySelectorAll(".cells i.on").forEach(e=>e.classList.remove("on"));document.querySelectorAll(".cells").forEach(e=>e.children[sel].classList.add("on"));
  const put=(k,v,u)=>v==null?"":`<div><strong>${esc(v)}${u}</strong><small>${k}</small></div>`;
- $("read").innerHTML=`<div class="t">${sel?when(sel):"Now"}${sel?" Taiwan time":""}</div>`+put("Full landing",num(l.score),"")+Object.keys(L.ops).filter(o=>!L.landing.includes(o)).map(o=>put(esc(L.ops[o].name),num(r.ops[o][sel].score),"")).join("")+put(sel?"Waves":wb?esc(wb.name)+" buoy waves":"Waves",c.wave," m")+put("Wind at sea",c.wind==null?null:Math.round(c.wind)," kn")+put("Visibility",c.vis==null?null:c.vis>=10?"10+":c.vis," km")+put("Cloud base",c.ceil==null||c.ceil>=10000?null:c.ceil," ft");
+ $("read").innerHTML=`<div class="t">${sel?when(sel):"Now"}${sel?" Taiwan time":""}</div>`+put("Full landing",num(l.score),"")+Object.keys(L.ops).filter(o=>!L.landing.includes(o)).map(o=>put(esc(L.ops[o].name),num(r.ops[o][sel].score),"")).join("")+put(!sel&&wb?esc(wb.name)+" buoy waves":"Near-shore waves",c.coastWave," m")+put("Open-strait waves",c.wave," m")+put("Near-shore wind",c.coastWind==null?null:Math.round(c.coastWind)," kn")+put("Visibility",c.vis==null?null:c.vis>=10?"10+":c.vis," km")+put("Cloud base",c.ceil==null||c.ceil>=10000?null:c.ceil," ft");
  $("scrub").setAttribute("aria-valuetext",`${when(sel)}, landing score ${num(l.score)}`);drawWave()};
 const draw=()=>{const r=R[zone],l=r.land[0],need=L.sustainHours,h=r.spell.hours,n=r.land.length;
  $("tabs").innerHTML=Object.keys(D.zones).map(id=>`<button data-z="${id}" aria-pressed="${id===zone}">${esc(Z[id].name)}<span>${num(R[id].land[0].score)} now, ${R[id].spell.hours} h spell</span></button>`).join("");
@@ -114,7 +114,7 @@ const draw=()=>{const r=R[zone],l=r.land[0],need=L.sustainHours,h=r.spell.hours,
  const m=C.zones[zone].run3,top=Math.max(...m);$("months").innerHTML=m.map((v,i)=>`<div class="${i===3||i===9?"c":""}"><span>${Math.round(v)}</span><i style="height:${(82*v/top).toFixed(1)}%"></i><span>${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[i][innerWidth<620?"slice":"toString"](...(innerWidth<620?[0,1]:[]))}</span></div>`).join("");
  const tw=t=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(t)),bs=D.zones[zone].buoys??[];
  $("buoys").innerHTML=bs.map(b=>{const k=b.check,now=b.wave==null?"No reading in the last three hours.":`${b.wave} m waves${b.period==null?"":`, ${b.period} s apart`}${b.wind==null?"":`, wind ${Math.round(b.wind)} kn`} at ${tw(b.time)} Taiwan time.`;
-  return`<p><strong>${esc(b.name)}</strong>: ${now}${k?` Over the last ${k.hours} hourly readings the wave model ran ${Math.abs(k.bias)<.05?"about level":`${Math.abs(k.bias).toFixed(1)} m ${k.bias>0?"high":"low"}`}, with a typical miss of ${k.miss.toFixed(1)} m.`:""}</p>`}).join("")||"<p>No buoy is reporting for this zone, so current waves come from the forecast model.</p>";
+  return`<p><strong>${esc(b.name)}</strong>: ${now}${k?` Over the last ${k.hours} hourly readings the wave model ran ${Math.abs(k.bias)<.05?"about level":`${Math.abs(k.bias).toFixed(1)} m ${k.bias>0?"high":"low"}`}, with a typical miss of ${k.miss.toFixed(1)} m.`:""}</p>`}).join("")||"<p>No buoy data for this zone, so current waves come from the forecast model.</p>";
  $("obs").innerHTML=D.zones[zone].obs.map(o=>`<p><code>${esc(o.raw)}</code></p>`).join("")||"<p>None in the last three hours.</p>";read()};
 const form=()=>{$("need").value=L.sustainHours;$("ops").innerHTML=Object.entries(L.ops).map(([o,v])=>`<div class="op"><h3>${esc(v.name)}</h3><p class="s">${esc(v.basis)}</p><div class="f s"><span></span><span>Good at</span><span>Stops at</span></div>${Object.keys(F).filter(f=>v[f]).map(f=>`<div class="f"><span>${F[f][0]}, ${F[f][1]}</span>${[0,1].map(k=>`<input type="number" inputmode="decimal" step="any" min="0" id="${o}-${f}-${k}" value="${v[f][k]}" aria-label="${esc(v.name)}, ${F[f][0]}, ${k?"stops at":"good at"}">`).join("")}</div>`).join("")}</div>`).join("")};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({need:L.sustainHours,ops:Object.fromEntries(Object.entries(L.ops).map(([o,v])=>[o,Object.fromEntries(Object.keys(F).filter(f=>v[f]).map(f=>[f,v[f]]))]))}))}catch{}};

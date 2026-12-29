@@ -1,6 +1,6 @@
 // Shared by the page and the updater, so there is only one scoring rule.
 (function (root) {
-  const FACTORS = ["wave", "wind", "landWind", "vis", "ceil", "fog"];
+  const FACTORS = ["wave", "coastWave", "wind", "coastWind", "landWind", "vis", "ceil", "fog"];
 
   // 100 at good, 0 at stop, straight line between. Works in either direction.
   function ramp(value, [good, stop]) {
@@ -53,13 +53,13 @@
     return best;
   }
 
-  // The first buoy in the zone's list with a current wave reading.
-  const buoyNow = (zone) => (zone.buoys ?? []).find((b) => b.wave != null) ?? null;
+  // The buoy at the zone's near-shore point, if it has a current wave reading. The others are for comparison only.
+  const buoyNow = (zone) => (zone.buoys ?? []).find((b) => b.main && b.wave != null) ?? null;
 
   // Conditions at one step. Buoy and airport readings describe the present, so only step 0 uses them.
   function condition(zone, i) {
     const o = i === 0 ? zone.obs?.[0] : null, b = i === 0 ? buoyNow(zone) : null;
-    return { wave: b?.wave ?? zone.wave[i], wind: zone.wind[i], landWind: o?.wind ?? zone.landWind[i], vis: o?.vis ?? null, ceil: o?.ceil ?? null, fog: zone.fog[i] };
+    return { wave: zone.wave[i], wind: zone.wind[i], coastWave: b?.wave ?? zone.coastWave[i], coastWind: zone.coastWind[i], landWind: o?.wind ?? zone.landWind[i], vis: o?.vis ?? null, ceil: o?.ceil ?? null, fog: zone.fog[i] };
   }
 
   const api = { ramp, buoyNow, condition, scoreOp, scoreLanding, longestSpell, FACTORS };

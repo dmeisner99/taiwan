@@ -156,16 +156,18 @@ async function main() {
     const w = await get(`https://marine-api.open-meteo.com/v1/marine?latitude=${z.sea[0]}&longitude=${z.sea[1]}&hourly=wave_height,wave_period&forecast_days=11&timezone=GMT`);
     const ser = (k) => w.hourly.time.map((t, i) => [Date.parse(t + "Z"), w.hourly[k][i]]);
     const [wave, period] = [ser("wave_height"), ser("wave_period")];
-    const sea = await metno(z.sea);
+    const c = await get(`https://marine-api.open-meteo.com/v1/marine?latitude=${z.coast[0]}&longitude=${z.coast[1]}&hourly=wave_height&forecast_days=11&timezone=GMT`);
+    const coastWave = c.hourly.time.map((t, i) => [Date.parse(t + "Z"), c.hourly.wave_height[i]]);
+    const sea = await metno(z.sea), coast = await metno(z.coast);
     const land = await soft(`${z.name} land wind`, metno(z.land), { wind: [], fog: [] });
     const r = (v, n = 1) => (v == null ? null : +v.toFixed(n));
     const read = (series, n) => sample.map((t) => r(lerp(series, Math.max(t, series[0]?.[0] ?? t)), n));
     out.zones[id] = {
       obs: z.stations.map((s) => metars.find((m) => m.id === s)).filter(Boolean),
-      buoys: Object.entries(z.buoys ?? {}).filter(([b]) => buoys[b]).map(([b, name]) => ({ id: b, name, ...buoys[b] })),
-      wave: read(wave, 2), period: read(period), wind: read(sea.wind), landWind: read(land.wind), fog: read(sea.fog, 0), windIssued: sea.issued,
+      buoys: Object.entries(z.buoys ?? {}).filter(([b]) => buoys[b]).map(([b, name]) => ({ id: b, name, main: b === Object.keys(z.buoys)[0], ...buoys[b] })),
+      wave: read(wave, 2), period: read(period), wind: read(sea.wind), coastWave: read(coastWave, 2), coastWind: read(coast.wind), landWind: read(land.wind), fog: read(coast.fog, 0), windIssued: sea.issued,
     };
-    if (out.zones[id].wave[0] == null || out.zones[id].wind[0] == null) throw new Error(`${z.name}: no current wave or wind value`);
+    if (["wave", "wind", "coastWave", "coastWind"].some((k) => out.zones[id][k][0] == null)) throw new Error(`${z.name}: no current wave or wind value`);
   }
   await writeFile(at("data/latest.json"), JSON.stringify(out) + "\n");
 
@@ -173,10 +175,10 @@ async function main() {
     const s = z.wave.map((_, i) => G.scoreLanding(limits, G.condition(z, i)));
     const b = G.buoyNow(z);
     const spell = G.longestSpell(s.map((x) => x.score), limits.workable, STEP);
-    return [out.generated, id, Math.round(s[0].score), s[0].op, s[0].limit, spell.hours, z.wave[0], z.wind[0], b?.id ?? "", b?.wave ?? "", z.buoys[0]?.check?.bias ?? ""].join();
+    return [out.generated, id, Math.round(s[0].score), s[0].op, s[0].limit, spell.hours, z.wave[0], z.wind[0], b?.id ?? "", b?.wave ?? "", z.buoys.find((x) => x.main)?.check?.bias ?? "", z.coastWave[0], z.coastWind[0]].join();
   });
   const hist = at("data/history.csv");
-  try { await access(hist); } catch { await writeFile(hist, "generated_utc,zone,landing_score,worst_part,worst_factor,longest_spell_h,model_wave_m,wind_kn,buoy,buoy_wave_m,model_bias_m\n"); }
+  try { await access(hist); } catch { await writeFile(hist, "generated_utc,zone,landing_score,worst_part,worst_factor,longest_spell_h,open_wave_m,open_wind_kn,buoy,buoy_wave_m,model_bias_m,coast_wave_m,coast_wind_kn\n"); }
   await appendFile(hist, rows.join("\n") + "\n");
   console.log(rows.join("\n")); if (errors.length) console.warn(errors.join("\n"));
 }

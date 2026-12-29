@@ -53,7 +53,9 @@ To host it, turn on GitHub Pages for the `docs` folder of `main`. To refresh it 
 
 ## Known gaps
 
-- Current waves come from a buoy when one is reporting. Forecast waves are model values for one point per zone. Neither is beach surf.
+- Beach and barge work is scored on one near-shore point per zone, at a buoy. Ship crossings use one mid-strait point. Near-shore waves ran 20 to 29% lower than mid-strait in the 2022 to 2025 model record.
+- Current near-shore waves come from the buoy when it is reporting. Forecasts are model values. Neither is beach surf.
+- The seasonal baseline describes the open strait, so it understates calm days near shore.
 - Airport visibility and cloud count only toward the current reading. Low cloud isn't forecast, so later air scores run optimistic.
 - Tides, currents, rain and darkness aren't scored.
 - The scores haven't been tested against past exercises or landings. `history.csv` is there to make that possible.
