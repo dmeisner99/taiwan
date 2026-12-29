@@ -8,3 +8,6 @@ generated_utc,zone,landing_score,worst_part,worst_factor,longest_spell_h,model_w
 2026-12-29T23:35:46.624Z,north,0,pier,wave,30,1.74,18.8,,,
 2026-12-29T23:35:46.624Z,central,0,pier,wave,33,1.71,20.5,,,
 2026-12-29T23:35:46.624Z,south,0,pier,wave,33,1.56,15.5,,,
+2026-12-29T23:36:18.768Z,north,60,pier,wave,30,1.74,18.9,46757B,1.2,-0.02
+2026-12-29T23:36:18.768Z,central,0,pier,wave,33,1.71,20.5,,,-0.56
+2026-12-29T23:36:18.768Z,south,38,swim,vis,33,1.56,15.5,46735A,1.1,0.42
