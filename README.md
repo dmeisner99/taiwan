@@ -41,7 +41,7 @@ npm run climatology   # rebuilds the seasonal baseline; rerun after changing the
 npx serve docs        # opens the page locally
 ```
 
-To host it, turn on GitHub Pages for the `docs` folder of `main`. To refresh it automatically, uncomment the schedule in `.github/workflows/update.yml`.
+`.github/workflows/update.yml` refreshes the data every three hours and publishes `docs` to GitHub Pages at <https://dmeisner99.github.io/taiwan/>. Pages must be set to deploy from GitHub Actions under Settings, Pages.
 
 ## Where the limits come from
 
