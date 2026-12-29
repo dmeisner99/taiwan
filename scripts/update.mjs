@@ -9,10 +9,10 @@ const STEP = 3, DAYS = 9, MS_TO_KN = 1.943844, HOUR = 3600e3;
 const zones = JSON.parse(await readFile(at("zones.json")));
 const limits = JSON.parse(await readFile(at("limits.json")));
 
-async function get(url, as = "json") {
+async function get(url, as = "json", headers = {}) {
   for (let i = 0; ; i++) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
+      const r = await fetch(url, { headers: { "User-Agent": UA, ...headers }, signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r[as]();
     } catch (e) {
@@ -60,6 +60,80 @@ export function parseStorms(rss) {
   return { storms: [...new Set(names)], unread: !names.length && /\b\d{2}W\b/.test(rss) };
 }
 
+// Taiwan's Central Weather Administration. The key goes in a header, never in the address.
+const cwa = (path) => get(`https://opendata.cwa.gov.tw/${path}`, "json", { Authorization: process.env.CWA_API_KEY });
+
+const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; }; // the feed writes "None" or "-" for gaps
+
+// Station ID -> readings, oldest first. Wind arrives in metres per second.
+export function parseBuoys(json) {
+  const out = {};
+  for (const { Station, StationObsTimes } of json.Records.SeaSurfaceObs.Location) {
+    const kn = (v) => (num(v) == null ? null : +(num(v) * MS_TO_KN).toFixed(1));
+    out[Station.StationID] = StationObsTimes.StationObsTime.map(({ DateTime, WeatherElements: e }) => ({
+      t: Date.parse(DateTime), wave: num(e.WaveHeight), period: num(e.WavePeriod), wind: kn(e.PrimaryAnemometer?.WindSpeed), gust: kn(e.PrimaryAnemometer?.MaximumWindSpeed),
+    })).sort((a, b) => a.t - b.t);
+  }
+  return out;
+}
+
+// How far the wave model has been from a buoy. Positive bias means the model reads too high.
+export function checkModel(readings, model) {
+  const d = [];
+  for (const r of readings) {
+    const m = r.wave == null ? null : lerp(model, r.t, 1);
+    if (m != null) d.push(m - r.wave);
+  }
+  if (d.length < 12) return null;
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  return { hours: d.length, bias: +mean(d).toFixed(2), miss: +mean(d.map(Math.abs)).toFixed(2) };
+}
+
+// The station list nests differently from the readings, so search it for anything with an ID and a position.
+export function findPositions(node, out = {}) {
+  if (Array.isArray(node)) node.forEach((n) => findPositions(n, out));
+  else if (node && typeof node === "object") {
+    const key = (re) => Object.keys(node).find((k) => re.test(k));
+    const [lat, lon] = [num(node[key(/latitude$/i)]), num(node[key(/longitude$/i)])];
+    if (node.StationID && lat != null && lon != null) out[node.StationID] = [lat, lon];
+    Object.values(node).forEach((n) => findPositions(n, out));
+  }
+  return out;
+}
+
+async function readBuoys(now, soft, errors) {
+  if (!process.env.CWA_API_KEY) return {};
+  const ids = Object.values(zones).flatMap((z) => Object.keys(z.buoys ?? {}));
+  const json = await soft("Buoys", cwa(`api/v1/rest/datastore/O-B0075-001?format=JSON&StationID=${ids.join()}`), null);
+  if (!json) return {};
+  const readings = parseBuoys(json);
+  // Buoy positions rarely change, so look them up once and keep them.
+  const file = at("data/buoy-positions.json");
+  let pos = {};
+  try { pos = JSON.parse(await readFile(file)); } catch {}
+  if (ids.some((id) => readings[id] && !pos[id])) {
+    const all = findPositions(await soft("Buoy positions", cwa("fileapi/v1/opendataapi/O-B0076-001?format=JSON"), {}));
+    for (const id of ids) if (all[id]) pos[id] = all[id];
+    await writeFile(file, JSON.stringify(pos) + "\n");
+  }
+  const known = ids.filter((id) => readings[id] && pos[id]);
+  let models = [];
+  if (known.length) {
+    const q = (k) => known.map((id) => pos[id][k]).join();
+    models = [await soft("Buoy check", get(`https://marine-api.open-meteo.com/v1/marine?latitude=${q(0)}&longitude=${q(1)}&hourly=wave_height&past_days=2&forecast_days=1&timezone=GMT`), [])].flat();
+  }
+  const out = {};
+  for (const id of ids) {
+    const r = readings[id];
+    if (!r) { errors.push(`Buoy ${id}: not in the feed`); continue; }
+    const last = r.filter((x) => x.wave != null && now - x.t < 3 * HOUR && x.t <= now).at(-1);
+    const m = models[known.indexOf(id)];
+    const check = m?.hourly ? checkModel(r, m.hourly.time.map((t, i) => [Date.parse(t + "Z"), m.hourly.wave_height[i]])) : null;
+    if (last || check) out[id] = { time: last ? new Date(last.t).toISOString() : null, wave: last?.wave ?? null, period: last?.period ?? null, wind: last?.wind ?? null, check };
+  }
+  return out;
+}
+
 async function main() {
   const now = Date.now();
   const t0 = Math.floor(now / (STEP * HOUR)) * STEP * HOUR;
@@ -75,6 +149,7 @@ async function main() {
   const tc = rss == null ? { storms: null } : parseStorms(rss);
   if (tc.unread) errors.push("Typhoon warnings: a storm is listed but its name could not be read");
 
+  const buoys = await readBuoys(now, soft, errors);
   const out = { generated: new Date(now).toISOString(), stepHours: STEP, start: new Date(t0).toISOString(), storms: tc.storms, zones: {}, errors };
   for (const [id, z] of Object.entries(zones)) {
     // Waves and sea wind are required: without them there is no honest score, so let the run fail.
@@ -87,6 +162,7 @@ async function main() {
     const read = (series, n) => sample.map((t) => r(lerp(series, Math.max(t, series[0]?.[0] ?? t)), n));
     out.zones[id] = {
       obs: z.stations.map((s) => metars.find((m) => m.id === s)).filter(Boolean),
+      buoys: Object.entries(z.buoys ?? {}).filter(([b]) => buoys[b]).map(([b, name]) => ({ id: b, name, ...buoys[b] })),
       wave: read(wave, 2), period: read(period), wind: read(sea.wind), landWind: read(land.wind), fog: read(sea.fog, 0), windIssued: sea.issued,
     };
     if (out.zones[id].wave[0] == null || out.zones[id].wind[0] == null) throw new Error(`${z.name}: no current wave or wind value`);
@@ -95,11 +171,12 @@ async function main() {
 
   const rows = Object.entries(out.zones).map(([id, z]) => {
     const s = z.wave.map((_, i) => G.scoreLanding(limits, G.condition(z, i)));
+    const b = G.buoyNow(z);
     const spell = G.longestSpell(s.map((x) => x.score), limits.workable, STEP);
-    return [out.generated, id, Math.round(s[0].score), s[0].op, s[0].limit, spell.hours, z.wave[0], z.wind[0]].join();
+    return [out.generated, id, Math.round(s[0].score), s[0].op, s[0].limit, spell.hours, z.wave[0], z.wind[0], b?.id ?? "", b?.wave ?? "", z.buoys[0]?.check?.bias ?? ""].join();
   });
   const hist = at("data/history.csv");
-  try { await access(hist); } catch { await writeFile(hist, "generated_utc,zone,landing_score,worst_part,worst_factor,longest_spell_h,wave_m,wind_kn\n"); }
+  try { await access(hist); } catch { await writeFile(hist, "generated_utc,zone,landing_score,worst_part,worst_factor,longest_spell_h,model_wave_m,wind_kn,buoy,buoy_wave_m,model_bias_m\n"); }
   await appendFile(hist, rows.join("\n") + "\n");
   console.log(rows.join("\n")); if (errors.length) console.warn(errors.join("\n"));
 }

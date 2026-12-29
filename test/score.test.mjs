@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
-import { lerp, parseMetar, parseStorms } from "../scripts/update.mjs";
+import { lerp, parseMetar, parseStorms, parseBuoys, checkModel, findPositions } from "../scripts/update.mjs";
 const G = createRequire(import.meta.url)("../docs/score.js");
 const limits = JSON.parse(await readFile(new URL("../docs/limits.json", import.meta.url)));
 const calm = { wave: 0.3, wind: 5, landWind: 5, vis: 10, ceil: 10000, fog: 0 };
@@ -59,4 +59,24 @@ test("amphibious vehicles can go in seas that stop the barges", () => {
   const c = { ...calm, wave: 1.7 };
   assert.ok(G.scoreOp(limits.ops.swim, c).score >= limits.workable);
   assert.equal(G.scoreOp(limits.ops.pier, c).score, 0);
+});
+test("buoy feed: gaps become null, wind becomes knots, readings are sorted", async () => {
+  const b = parseBuoys(JSON.parse(await readFile(new URL("fixtures/buoys.json", import.meta.url))));
+  assert.deepEqual(b.C6AH2.map((r) => r.wave), [1.9, 1.5]);
+  assert.equal(b.C6AH2[1].wind, 5.2); assert.equal(b.C6AH2[1].period, 6.6);
+  assert.equal(new Date(b.C6AH2[1].t).toISOString(), "2026-12-12T18:00:00.000Z");
+  assert.ok(b["1456"].every((r) => r.wave === null && r.wind === null));
+});
+test("model check: bias is model minus buoy and needs 12 hours", () => {
+  const h = 3600e3, obs = [...Array(12).keys()].map((i) => ({ t: i * h, wave: 1 })), model = obs.map((o, i) => [o.t, i % 2 ? 1.4 : 1]);
+  assert.deepEqual(checkModel(obs, model), { hours: 12, bias: 0.2, miss: 0.2 });
+  assert.equal(checkModel(obs.slice(1), model), null);
+});
+test("buoy positions are found at any depth", () => {
+  assert.deepEqual(findPositions({ a: [{ Station: { StationID: "X", StationLatitude: "24.2", StationLongitude: "120.4" } }, { StationID: "Y" }] }), { X: [24.2, 120.4] });
+});
+test("only the current step uses the buoy", () => {
+  const z = { wave: [2, 2], wind: [5, 5], landWind: [5, 5], fog: [0, 0], obs: [], buoys: [{ id: "A", wave: null }, { id: "B", wave: 0.8 }] };
+  assert.equal(G.condition(z, 0).wave, 0.8); assert.equal(G.condition(z, 1).wave, 2);
+  assert.equal(G.condition({ ...z, buoys: undefined }, 0).wave, 2);
 });

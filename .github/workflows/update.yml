@@ -17,6 +17,8 @@ jobs:
         with: { node-version: 22 }
       - run: npm test
       - run: npm run update
+        env:
+          CWA_API_KEY: ${{ secrets.CWA_API_KEY }}
       - name: Commit new readings
         run: |
           git config user.name "github-actions[bot]"

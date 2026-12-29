@@ -53,13 +53,16 @@
     return best;
   }
 
-  // Conditions at one step. Airport visibility and cloud height describe the present, so only step 0 uses them.
+  // The first buoy in the zone's list with a current wave reading.
+  const buoyNow = (zone) => (zone.buoys ?? []).find((b) => b.wave != null) ?? null;
+
+  // Conditions at one step. Buoy and airport readings describe the present, so only step 0 uses them.
   function condition(zone, i) {
-    const o = i === 0 ? zone.obs?.[0] : null;
-    return { wave: zone.wave[i], wind: zone.wind[i], landWind: o?.wind ?? zone.landWind[i], vis: o?.vis ?? null, ceil: o?.ceil ?? null, fog: zone.fog[i] };
+    const o = i === 0 ? zone.obs?.[0] : null, b = i === 0 ? buoyNow(zone) : null;
+    return { wave: b?.wave ?? zone.wave[i], wind: zone.wind[i], landWind: o?.wind ?? zone.landWind[i], vis: o?.vis ?? null, ceil: o?.ceil ?? null, fog: zone.fog[i] };
   }
 
-  const api = { ramp, condition, scoreOp, scoreLanding, longestSpell, FACTORS };
+  const api = { ramp, buoyNow, condition, scoreOp, scoreLanding, longestSpell, FACTORS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Gauge = api;
 })(typeof self !== "undefined" ? self : this);

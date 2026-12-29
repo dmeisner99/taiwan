@@ -22,7 +22,11 @@ All limits are in [`docs/limits.json`](docs/limits.json), each with its basis. T
 | Airport reports | NOAA Aviation Weather Center | No |
 | Typhoon warnings | Joint Typhoon Warning Center | No |
 | 20-year baseline | ERA5 waves through Open-Meteo, NASA POWER (MERRA-2) wind | No |
-| Buoys (not connected yet) | Taiwan Central Weather Administration, dataset O-B0075-001 | Free key |
+| Buoys, last 48 hours | Taiwan Central Weather Administration, dataset O-B0075-001 | Free key |
+
+The buoy key is read from the `CWA_API_KEY` environment variable, which the update workflow takes from the repository secret of the same name. Without it the gauge still runs, using model waves only.
+
+Each update also compares the wave model with every buoy over the last 48 hours and shows the average error.
 
 NOAA's buoy feed had no stations in the strait when checked on 29 December 2026.
 
@@ -49,7 +53,7 @@ To host it, turn on GitHub Pages for the `docs` folder of `main`. To refresh it 
 
 ## Known gaps
 
-- Waves are model values for one point per zone, not measurements or beach surf.
+- Current waves come from a buoy when one is reporting. Forecast waves are model values for one point per zone. Neither is beach surf.
 - Airport visibility and cloud count only toward the current reading. Low cloud isn't forecast, so later air scores run optimistic.
 - Tides, currents, rain and darkness aren't scored.
 - The scores haven't been tested against past exercises or landings. `history.csv` is there to make that possible.
