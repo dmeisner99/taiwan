@@ -50,5 +50,13 @@ test("storm names are read, and an unreadable storm is flagged", () => {
   assert.equal(parseStorms("System 26W something new").unread, true);
 });
 test("tied factors are all named", () => {
-  assert.deepEqual(G.scoreLanding(limits, { ...calm, wave: 1.8, wind: 21, vis: 0.4 }).limits, ["wave", "wind", "vis"]);
+  assert.deepEqual(G.scoreLanding(limits, { ...calm, wave: 1.8, wind: 26, vis: 0.4 }).limits, ["wave", "wind", "vis"]);
+});
+test("barge offload is just workable at the top of sea state 3", () => {
+  assert.equal(G.scoreOp(limits.ops.pier, { ...calm, wave: 1.25 }).score, 50);
+});
+test("amphibious vehicles can go in seas that stop the barges", () => {
+  const c = { ...calm, wave: 1.7 };
+  assert.ok(G.scoreOp(limits.ops.swim, c).score >= limits.workable);
+  assert.equal(G.scoreOp(limits.ops.pier, c).score, 0);
 });

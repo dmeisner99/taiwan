@@ -47,7 +47,7 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 <div id="strip"></div><div id="days" aria-hidden="true"></div>
 <input type="range" id="scrub" min="0" value="0" aria-label="Move through the forecast">
 <div id="read" aria-live="polite"></div>
-<p class="s">An operation scores as its worst factor. A full landing scores as the worst of ship crossing, beach landing and barge offload, because it needs all three together.</p>
+<p class="s">An operation scores as its worst factor. A full landing scores as the worst of ship crossing, amphibious vehicles, landing craft and barge offload, because it needs them all together.</p>
 </div></section>
 <style>
 .season{background:var(--land)}#months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;height:220px;margin-top:22px}
@@ -57,7 +57,7 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 <h2>October is rougher than its reputation</h2>
 <p>April and October are the months most often named for an invasion. This is the share of days, 2006–2025, that fell inside a calm spell of three days or more in the <span id="zn"></span> zone.</p>
 <div id="months"></div>
-<p class="s">Calm means a daily peak of at most 1.2 m waves and 16.5 knots of wind, where barge offload scores 50. Typhoon wind and waves are included; fog, rain and tides are not. These bars don't change with the limits below. Percent of days, ERA5 reanalysis.</p>
+<p class="s">Calm means a daily peak of at most <span id="cw"></span>, where barge offload is just workable. Typhoon wind and waves are included; fog, rain and tides are not. These bars don't change with the limits below. Percent of days. Waves: ERA5. Wind: NASA POWER.</p>
 </div></section>
 <style>
 .op{border-top:1px solid var(--rule);padding:16px 0}.op h3{margin:0;font-size:18px}.op p{margin:4px 0 10px}.f{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:8px;align-items:center;margin-top:6px}.f input,#need{width:100%;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px}
@@ -76,12 +76,12 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 <li>Tides, currents, rain and darkness aren't scored.</li>
 <li>Forecasts beyond about five days are weak.</li></ul>
 <h3>Airport reports used</h3><div id="obs"></div>
-<h3>Sources</h3><p class="s">Waves: Open-Meteo marine forecast (CC BY 4.0). Wind and fog: MET Norway (CC BY 4.0). Airport reports: NOAA Aviation Weather Center. Typhoon warnings: Joint Typhoon Warning Center. History: ERA5 through Open-Meteo.</p></div>
+<h3>Sources</h3><p class="s">Waves: Open-Meteo marine forecast (CC BY 4.0). Wind and fog: MET Norway (CC BY 4.0). Airport reports: NOAA Aviation Weather Center. Typhoon warnings: Joint Typhoon Warning Center. History: ERA5 waves through Open-Meteo, NASA POWER wind.</p></div>
 </div></section>
 <script src="score.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),KEY="strait-gauge-limits-1",esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const $=i=>document.getElementById(i),KEY="strait-gauge-limits-2",esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const F={wave:["Waves","m",.1],wind:["Wind at sea","kn",1],landWind:["Wind ashore","kn",1],vis:["Visibility","km",.5],ceil:["Cloud base","ft",100],fog:["Fog cover","%",5]};
 const why={wave:"waves",wind:"wind at sea",landWind:"wind ashore",vis:"visibility",ceil:"low cloud",fog:"fog"};
 const bin=s=>s==null?"b0":s<=0?"b0":s<25?"b1":s<50?"b2":s<75?"b3":"b4",num=s=>s==null?"–":Math.round(s);
@@ -109,7 +109,7 @@ const draw=()=>{const r=R[zone],l=r.land[0],need=L.sustainHours,h=r.spell.hours,
  $("strip").innerHTML=row("Full landing",r.land,"main",open(r.land))+Object.keys(L.ops).map(o=>row(L.ops[o].name,r.ops[o],"",open(r.ops[o]))).join("");
  const ds=[];for(let i=0;i<n;i++){const d=when(i,{weekday:"short",day:"numeric"});ds.length&&ds.at(-1)[0]===d?ds.at(-1)[1]++:ds.push([d,1])}
  $("days").innerHTML=ds.map(([d,k])=>`<span style="flex:${k}">${k>4?esc(d.replace(/^\w+ ?/,m=>innerWidth<620?"":m)):""}</span>`).join("");
- $("scrub").max=n-1;$("scrub").value=sel;$("zn").textContent=Z[zone].name.toLowerCase();
+ $("scrub").max=n-1;$("scrub").value=sel;$("zn").textContent=Z[zone].name.toLowerCase();$("cw").textContent=`${C.waveMax} m waves and ${C.windMax} knots of wind`;
  const m=C.zones[zone].run3,top=Math.max(...m);$("months").innerHTML=m.map((v,i)=>`<div class="${i===3||i===9?"c":""}"><span>${Math.round(v)}</span><i style="height:${(82*v/top).toFixed(1)}%"></i><span>${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[i][innerWidth<620?"slice":"toString"](...(innerWidth<620?[0,1]:[]))}</span></div>`).join("");
  $("obs").innerHTML=D.zones[zone].obs.map(o=>`<p><code>${esc(o.raw)}</code></p>`).join("")||"<p>None in the last three hours.</p>";read()};
 const form=()=>{$("need").value=L.sustainHours;$("ops").innerHTML=Object.entries(L.ops).map(([o,v])=>`<div class="op"><h3>${esc(v.name)}</h3><p class="s">${esc(v.basis)}</p><div class="f s"><span></span><span>Good at</span><span>Stops at</span></div>${Object.keys(F).filter(f=>v[f]).map(f=>`<div class="f"><span>${F[f][0]}, ${F[f][1]}</span>${[0,1].map(k=>`<input type="number" inputmode="decimal" step="any" min="0" id="${o}-${f}-${k}" value="${v[f][k]}" aria-label="${esc(v.name)}, ${F[f][0]}, ${k?"stops at":"good at"}">`).join("")}</div>`).join("")}</div>`).join("")};

@@ -1,8 +1,13 @@
-// Run once a year or so. Builds the seasonal baseline from 20 years of ERA5 waves and wind.
+// Run once a year or so, and after changing the barge limits. Builds the seasonal baseline from
+// 20 years of ERA5 waves and NASA POWER (MERRA-2) wind.
 import { readFile, writeFile } from "node:fs/promises";
 const zones = JSON.parse(await readFile(new URL("../docs/zones.json", import.meta.url)));
+const limits = JSON.parse(await readFile(new URL("../docs/limits.json", import.meta.url)));
 const [START, END] = ["2006-01-01", "2025-12-31"];
-const WAVE = 1.2, WIND = 16.5; // daily maxima at which the pier offload, the strictest part, scores 50
+const MS_TO_KN = 1.943844;
+// Daily maxima at which barge offload, the strictest part, is just workable.
+const edge = ([good, stop]) => stop + ((good - stop) * limits.workable) / 100;
+const WAVE = edge(limits.ops.pier.wave), WIND = edge(limits.ops.pier.wind);
 const get = async (u) => {
   for (let i = 0; ; i++) {
     const r = await fetch(u);
@@ -11,14 +16,15 @@ const get = async (u) => {
     await new Promise((s) => setTimeout(s, 5000 * (i + 1)));
   }
 };
-const out = { source: "ERA5 reanalysis via Open-Meteo", years: "2006-2025", waveMax: WAVE, windMax: WIND, zones: {} };
+const out = { source: "Waves: ERA5 via Open-Meteo. Wind: NASA POWER (MERRA-2)", years: "2006-2025", waveMax: WAVE, windMax: WIND, zones: {} };
 for (const [id, z] of Object.entries(zones)) {
   const q = `latitude=${z.sea[0]}&longitude=${z.sea[1]}&start_date=${START}&end_date=${END}&timezone=Asia%2FTaipei`;
   const w = await get(`https://marine-api.open-meteo.com/v1/marine?${q}&daily=wave_height_max&models=era5_ocean`);
-  const a = await get(`https://archive-api.open-meteo.com/v1/archive?${q}&daily=wind_speed_10m_max&wind_speed_unit=kn&models=era5`);
-  const t = w.daily.time;
-  if (t.join() !== a.daily.time.join()) throw new Error("dates differ");
-  const ok = t.map((_, i) => w.daily.wave_height_max[i] <= WAVE && a.daily.wind_speed_10m_max[i] <= WIND);
+  const d8 = (d) => d.replaceAll("-", "");
+  const a = await get(`https://power.larc.nasa.gov/api/temporal/daily/point?parameters=WS10M_MAX&community=RE&latitude=${z.sea[0]}&longitude=${z.sea[1]}&start=${d8(START)}&end=${d8(END)}&format=JSON`);
+  const t = w.daily.time, wind = t.map((d) => a.properties.parameter.WS10M_MAX[d8(d)]);
+  if (wind.some((v) => !(v >= 0)) || w.daily.wave_height_max.some((v) => v == null)) throw new Error("gaps in the record");
+  const ok = t.map((_, i) => w.daily.wave_height_max[i] <= WAVE && wind[i] * MS_TO_KN <= WIND);
   const run3 = ok.map(() => false);
   for (let i = 0; i < ok.length; ) {
     if (!ok[i]) { i++; continue; }

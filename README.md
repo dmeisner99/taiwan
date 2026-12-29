@@ -8,10 +8,10 @@ Rates how far current and forecast weather would allow a landing on Taiwan and o
 
 - Each factor has a *good* value (scores 100) and a *stop* value (scores 0), with a straight line between.
 - An operation scores as its **worst** factor.
-- A full landing scores as the worst of ship crossing, beach landing and barge offload.
+- A full landing scores as the worst of ship crossing, amphibious vehicles, landing craft and barge offload.
 - 50 or more counts as workable. A landing is assumed to need 72 hours in a row.
 
-All limits are in [`docs/limits.json`](docs/limits.json), each with its basis. Most are assumptions, so please challenge them.
+All limits are in [`docs/limits.json`](docs/limits.json), each with its basis. The amphibious vehicle, hovercraft and barge wave limits draw on published sources about Chinese equipment. The rest are assumptions, so please challenge them.
 
 ## Data
 
@@ -21,7 +21,7 @@ All limits are in [`docs/limits.json`](docs/limits.json), each with its basis. M
 | Wind and fog, 9 days | MET Norway (CC BY 4.0) | No |
 | Airport reports | NOAA Aviation Weather Center | No |
 | Typhoon warnings | Joint Typhoon Warning Center | No |
-| 20-year baseline | ERA5 through Open-Meteo | No |
+| 20-year baseline | ERA5 waves through Open-Meteo, NASA POWER (MERRA-2) wind | No |
 | Buoys (not connected yet) | Taiwan Central Weather Administration, dataset O-B0075-001 | Free key |
 
 NOAA's buoy feed had no stations in the strait when checked on 29 December 2026.
@@ -33,11 +33,19 @@ Needs Node 20 or later. There is nothing to install.
 ```
 npm test
 npm run update        # writes docs/data/latest.json, adds to docs/data/history.csv
-npm run climatology   # rebuilds the seasonal baseline
+npm run climatology   # rebuilds the seasonal baseline; rerun after changing the barge limits
 npx serve docs        # opens the page locally
 ```
 
 To host it, turn on GitHub Pages for the `docs` folder of `main`. To refresh it automatically, uncomment the schedule in `.github/workflows/update.yml`.
+
+## Where the limits come from
+
+- **Barges:** [CMSI Note 14](https://digital-commons.usnwc.edu/cmsi-notes/14/), US Naval War College. Sea state 3 may be the upper limit for offloading.
+- **Civilian landing craft:** [CMSI Note 18](https://digital-commons.usnwc.edu/cgi/viewcontent.cgi?article=1017&context=cmsi-notes). No limit is published; a smaller US craft is designed for sea state 3.
+- **Amphibious vehicles:** [USNI Proceedings, April 2026](https://www.usni.org/magazines/proceedings/2026/april/train-heavyweight-bout). Rated for sea state 4.
+- **Hovercraft:** [GlobalSecurity](https://www.globalsecurity.org/military/world/china/type-726-design.htm). Full speed up to sea state 3; no named source.
+- **Parachutes:** [US Army FM 90-26](https://www.globalsecurity.org/military/library/policy/army/fm/90-26/Appb.htm). 13 knots, gusts included.
 
 ## Known gaps
 
