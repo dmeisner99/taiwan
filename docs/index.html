@@ -32,6 +32,19 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 <div><p class="word" id="word">Loading</p><p id="why"></p><div class="spell"><i id="bar" style="width:0"></i></div><p id="spell" style="margin-top:0"></p><p class="s" id="stamp"></p></div></div>
 </div></section>
 <style>
+#ex{display:grid;gap:26px 56px;margin-top:22px}@media(min-width:760px){#ex{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ex h3{margin:0;font-size:18px}.ex p{margin:2px 0 10px}.ramp{position:relative;height:24px;border-radius:4px;background:linear-gradient(to right,var(--mag) 15%,var(--c0) 85%)}
+.ramp i{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.ticks{position:relative;height:42px;font-size:13px;line-height:1.3;margin-top:8px}.ticks span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap}.ticks b{display:block;font-size:15px}
+#work{border-block:1.5px solid var(--ink);padding:14px 0;margin:26px 0 0;max-width:none}#work strong{display:block}
+</style>
+<section class="band" style="padding-bottom:0"><div class="in">
+<h2>How to read this</h2>
+<p>Each kind of operation has weather limits. In good conditions it scores 100. At the point where it would have to stop, it scores 0. At 50 or more, the gauge calls the weather workable. Here are four of the limits, with a line marking the latest reading in the <span id="xz"></span> zone.</p>
+<div id="ex"></div>
+<p id="work"></p>
+</div></section>
+<style>
 #strip{display:grid;gap:12px;margin-top:20px}.row b{display:flex;justify-content:space-between;font-weight:600;font-size:15px}.row b span{font-weight:400;color:var(--soft)}
 .cells{display:flex;height:22px;border-radius:4px;overflow:hidden}.cells i{flex:1;background:var(--f)}.cells i.on{box-shadow:inset 0 0 0 1.5px var(--ink)}.row.main .cells{height:36px}
 #wave{display:block;width:100%;height:112px;margin-top:18px}#wave text{font-size:13px;fill:var(--soft)}
@@ -90,6 +103,13 @@ const why={wave:"open-strait waves",coastWave:"near-shore waves",wind:"open-stra
 const bin=s=>s==null?"b0":s<=0?"b0":s<25?"b1":s<50?"b2":s<75?"b3":"b4",num=s=>s==null?"–":Math.round(s);
 let D,L,L0,Z,C,zone,sel=0,R;
 const when=(i,o={weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",...o}).format(new Date(Date.parse(D.start)+i*D.stepHours*36e5));
+const EX=[["pier","coastWave","In higher waves, ships moored to the pier move too much to unload vehicles."],["swim","coastWave","Vehicles that swim ashore are rated for rougher water than the barges."],["beach","vis","Crews need to see the shore and each other."],["airdrop","landWind","Strong wind near the ground injures and scatters jumpers."]];
+const val=(f,v,lim)=>f==="ceil"&&v>=10000?"no low cloud":f==="vis"&&v>=10?"10 km or more":`${f==="ceil"?Math.round(v).toLocaleString("en"):+(+v).toFixed(f.endsWith("Wave")||f==="wave"?2:f==="vis"||lim?1:0)} ${F[f][1]}`.replace(" %","%");
+const examples=()=>{const c=R[zone].conds[0],l=R[zone].land[0];$("xz").textContent=Z[zone].name.toLowerCase();
+ $("ex").innerHTML=EX.filter(([o,f])=>L.ops[o]?.[f]).map(([o,f,w])=>{const[g,st]=L.ops[o][f],v=c[f],sc=Gauge.ramp(v,[g,st]),at=sc==null?null:sc>=100?7.5:sc<=0?92.5:15+.7*(100-sc),now=sc==null?"No reading now.":`Now ${val(f,v)}, which scores ${Math.round(sc)}.`;
+  return`<div class="ex"><h3>${esc(L.ops[o].name)}: ${F[f][0].toLowerCase()}</h3><p class="s">${w} ${now}</p><div class="ramp" role="img" aria-label="Scores 100 at ${val(f,g,1)}, 50 at ${val(f,(g+st)/2,1)} and 0 at ${val(f,st,1)}. ${now}">${at==null?"":`<i style="left:${at}%"></i>`}</div><div class="ticks" aria-hidden="true">${[[15,g,100],[50,(g+st)/2,50],[85,st,0]].map(([x,a,b])=>`<span style="left:${x}%"><b>${val(f,a,1)}</b>scores ${b}</span>`).join("")}</div></div>`}).join("");
+ const op=L.ops[l.op],parts=op&&l.score!=null?Object.keys(F).filter(f=>op[f]&&c[f]!=null).map(f=>[F[f][0].toLowerCase(),val(f,c[f]),Math.round(Gauge.ramp(c[f],op[f]))]):[];
+ $("work").innerHTML=parts.length?`<strong>Worked example, ${esc(Z[zone].name.toLowerCase())} zone now</strong>The hardest part of a landing at the moment is ${esc(op.name.toLowerCase())}. ${parts.map(([n,v,k])=>`${n[0].toUpperCase()+n.slice(1)}: ${esc(v)}, scores ${k}.`).join(" ")} The lowest score counts, so a full landing scores ${num(l.score)}.`:""};
 const calc=()=>{R={};for(const id in D.zones){const z=D.zones[id],n=z.wave.length,conds=[...Array(n).keys()].map(i=>Gauge.condition(z,i));
  const land=conds.map(c=>Gauge.scoreLanding(L,c)),ops={};for(const o in L.ops)ops[o]=conds.map(c=>Gauge.scoreOp(L.ops[o],c));
  R[id]={conds,land,ops,spell:Gauge.longestSpell(land.map(x=>x.score),L.workable,D.stepHours)}}};
@@ -117,7 +137,7 @@ const draw=()=>{const r=R[zone],l=r.land[0],need=L.sustainHours,h=r.spell.hours,
  const tw=t=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(t)),bs=D.zones[zone].buoys??[];
  $("buoys").innerHTML=bs.map(b=>{const k=b.check,now=b.wave==null?"No reading in the last three hours.":`${b.wave} m waves${b.period==null?"":`, ${b.period} s apart`}${b.wind==null?"":`, wind ${Math.round(b.wind)} kn`} at ${tw(b.time)} Taiwan time.`;
   return`<p><strong>${esc(b.name)}</strong>: ${now}${k?` Over the last ${k.hours} hourly readings the wave model ran ${Math.abs(k.bias)<.05?"about level":`${Math.abs(k.bias).toFixed(1)} m ${k.bias>0?"high":"low"}`}, with a typical miss of ${k.miss.toFixed(1)} m.`:""}</p>`}).join("")||"<p>No buoy data for this zone, so current waves come from the forecast model.</p>";
- $("obs").innerHTML=D.zones[zone].obs.map(o=>`<p><code>${esc(o.raw)}</code></p>`).join("")||"<p>None in the last three hours.</p>";read()};
+ $("obs").innerHTML=D.zones[zone].obs.map(o=>`<p><code>${esc(o.raw)}</code></p>`).join("")||"<p>None in the last three hours.</p>";examples();read()};
 const form=()=>{$("need").value=L.sustainHours;$("ops").innerHTML=Object.entries(L.ops).map(([o,v])=>`<div class="op"><h3>${esc(v.name)}</h3><p class="s">${esc(v.basis)}</p><div class="f s"><span></span><span>Good at</span><span>Stops at</span></div>${Object.keys(F).filter(f=>v[f]).map(f=>`<div class="f"><span>${F[f][0]}, ${F[f][1]}</span>${[0,1].map(k=>`<input type="number" inputmode="decimal" step="any" min="0" id="${o}-${f}-${k}" value="${v[f][k]}" aria-label="${esc(v.name)}, ${F[f][0]}, ${k?"stops at":"good at"}">`).join("")}</div>`).join("")}</div>`).join("")};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({need:L.sustainHours,ops:Object.fromEntries(Object.entries(L.ops).map(([o,v])=>[o,Object.fromEntries(Object.keys(F).filter(f=>v[f]).map(f=>[f,v[f]]))]))}))}catch{}};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return;if(s.need>0)L.sustainHours=s.need;for(const o in s.ops)for(const f in s.ops[o])if(L.ops[o]?.[f]&&s.ops[o][f].every(Number.isFinite))L.ops[o][f]=s.ops[o][f]}catch{}};
