@@ -27,6 +27,7 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 <section class="hero band"><div class="in">
 <p id="warn" role="status"></p>
 <h1>Taiwan Strait weather gauge</h1>
+<p style="margin:.2em 0 0">Index of weather conditions for a cross-strait landing, from 0 (prohibitive) to 100 (favorable)</p>
 <div class="tabs" id="tabs" role="group" aria-label="Zone"></div>
 <div class="top"><svg id="dial" viewBox="0 0 240 134" role="img" aria-label="Landing weather dial"></svg>
 <div><p class="word" id="word">Loading</p><p id="why"></p><div class="spell"><i id="bar" style="width:0"></i></div><p id="spell" style="margin-top:0"></p><p class="s" id="stamp"></p></div></div>
@@ -39,8 +40,8 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 #work{border-block:1.5px solid var(--ink);padding:14px 0;margin:26px 0 0;max-width:none}#work strong{display:block}
 </style>
 <section class="band" style="padding-bottom:0"><div class="in">
-<h2>How to read this</h2>
-<p>Each kind of operation has weather limits. In good conditions it scores 100. At the point where it would have to stop, it scores 0. At 50 or more, the gauge calls the weather workable. Here are four of the limits, with a line marking the latest reading in the <span id="xz"></span> zone.</p>
+<h2>Interpreting the index</h2>
+<p>Each operation is scored against weather thresholds. Conditions at or better than the favorable threshold score 100, and conditions at or beyond the prohibitive threshold score 0, with linear interpolation between them. Scores of 50 or above are classed as workable. Four example thresholds are shown below, with current conditions in the <span id="xz"></span> zone marked.</p>
 <div id="ex"></div>
 <p id="work"></p>
 </div></section>
@@ -54,23 +55,23 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--f);margin-inline-end:6px;vertical-align:-2px}
 </style>
 <section class="band"><div class="in">
-<h2>Next nine days</h2>
-<div class="key s"><span class="b0">0, shut</span><span class="b1">1–24</span><span class="b2">25–49</span><span class="b3">50–74, workable</span><span class="b4">75–100</span></div>
+<h2>Nine-day outlook</h2>
+<div class="key s"><span class="b0">0, prohibitive</span><span class="b1">1–24, very unfavorable</span><span class="b2">25–49, unfavorable</span><span class="b3">50–74, marginal</span><span class="b4">75–100, favorable</span></div>
 <svg id="wave" role="img" aria-label="Forecast wave height"></svg>
 <div id="strip"></div><div id="days" aria-hidden="true"></div>
 <input type="range" id="scrub" min="0" value="0" aria-label="Move through the forecast">
 <div id="read" aria-live="polite"></div>
-<p class="s">An operation scores as its worst factor. A full landing scores as the worst of ship crossing, amphibious vehicles, landing craft and barge offload, because it needs them all together.</p>
+<p class="s">Each operation takes the score of its most limiting factor. The full-landing score is the lowest of ship crossing, amphibious vehicles, landing craft and barge offload, since a sustained landing depends on all four.</p>
 </div></section>
 <style>
 .season{background:var(--land)}#months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;height:220px;margin-top:22px}
 #months div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}#months i{background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}#months .c i{background:var(--mag)}#months .c span{font-weight:750}
 </style>
 <section class="season band"><div class="in">
-<h2>October is rougher than its reputation</h2>
-<p>April and October are the months most often named for an invasion. This is the share of days, 2006–2025, that fell inside a calm spell of three days or more in the <span id="zn"></span> zone.</p>
+<h2>October is less favorable than commonly assessed</h2>
+<p>April and October are the months most often cited as invasion windows. The chart shows the share of days from 2006 to 2025 that fell within a calm period of at least three days in the open strait, <span id="zn"></span> zone.</p>
 <div id="months"></div>
-<p class="s">Calm means a daily peak of at most <span id="cw"></span>, where barge offload is just workable. Typhoon wind and waves are included; fog, rain and tides are not. This is the open strait, so it understates calm days near shore. These bars don't change with the limits below. Percent of days. Waves: ERA5. Wind: NASA POWER.</p>
+<p class="s">Percent of days. Calm is defined as daily maxima of no more than <span id="cw"></span>, the midpoint of the default barge offload thresholds. Typhoon wind and waves are included; fog, precipitation and tides are not. Near-shore waves run lower, so the values are conservative for coastal operations. The chart does not respond to the threshold settings below. Sources: ERA5 (waves), NASA POWER (wind).</p>
 </div></section>
 <style>
 .op{border-top:1px solid var(--rule);padding:16px 0}.op h3{margin:0;font-size:18px}.op p{margin:4px 0 10px}.f{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:8px;align-items:center;margin-top:6px}.f input,#need{width:100%;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px}
@@ -78,56 +79,56 @@ button,input,summary{font:inherit;color:inherit}:focus-visible{outline:3px solid
 .two{display:grid;gap:32px 56px}@media(min-width:860px){.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}code{font-size:14px;overflow-wrap:anywhere}li{margin:.4em 0}ul{padding-inline-start:1.1em}
 </style>
 <section class="band"><div class="in two">
-<div><h2>Set your own limits</h2>
-<p>Most of these are judgment calls. Change any of them and the page rescores at once. Your changes stay in this browser.</p>
-<p><label for="need">Hours of workable weather a landing needs</label><input id="need" type="number" inputmode="numeric" min="3" max="216" step="3" style="max-width:120px;display:block;margin-top:6px"></p>
+<div><h2>Thresholds and basis</h2>
+<p>Default thresholds draw on published figures where available and are otherwise assumed. All values can be adjusted. The page rescores immediately, and changes are stored only in this browser.</p>
+<p><label for="need">Required duration of workable conditions (hours, assumed)</label><input id="need" type="number" inputmode="numeric" min="3" max="216" step="3" style="max-width:120px;display:block;margin-top:6px"></p>
 <div id="ops"></div><button class="act" id="reset">Restore defaults</button></div>
-<div><h2>What this can't tell you</h2>
-<ul><li>Workable weather is not a sign of intent. It only says the weather wouldn't stop an attempt.</li>
-<li>Landings are scored on one near-shore point per zone and crossings on one mid-strait point. Current near-shore waves come from the buoy there when it is reporting; the forecast is a model. Surf at a beach can be better or worse.</li>
-<li>Airport reports count only toward the current reading. After that, air operations are scored on wind and, for about the first three days, sea fog. Low cloud isn't forecast, so those later scores run optimistic.</li>
-<li>Small wave errors matter. Barge offload falls from 100 to 0 over half a meter, and the wave model often misses by 0.2 to 0.4 m. Read a score near the limit as uncertain.</li>
-<li>Tides, currents, rain and darkness aren't scored.</li>
-<li>Forecasts beyond about five days are weak.</li></ul>
-<h3>Buoys</h3><div id="buoys"></div>
-<h3>Airport reports used</h3><div id="obs"></div>
-<h3>Sources</h3><p class="s">Buoys: <a href="https://opendata.cwa.gov.tw/">Central Weather Administration, Taiwan</a>. Wave forecast: <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Wind and fog: <a href="https://www.met.no/en">MET Norway</a> (CC BY 4.0). Airport reports: <a href="https://aviationweather.gov/">NOAA Aviation Weather Center</a>. Typhoon warnings: <a href="https://www.metoc.navy.mil/jtwc/jtwc.html">Joint Typhoon Warning Center</a>. History: ERA5 waves through Open-Meteo, <a href="https://power.larc.nasa.gov/">NASA POWER</a> wind. Scores are calculated from these data.</p>
-<p class="s">This is an independent project, not an official forecast or warning. The <a href="https://github.com/dmeisner99/taiwan">code and limits</a> are on GitHub.</p></div>
+<div><h2>Limitations</h2>
+<ul><li>The index measures weather conditions only. It supports no inference about intent or likelihood.</li>
+<li>Landing operations are assessed at one near-shore point per zone, and crossings and patrols at one mid-strait point. Current near-shore waves come from the co-located buoy when available; forecast values come from a numerical model. Surf at individual beaches will differ.</li>
+<li>Airport visibility and cloud observations apply to the current assessment only. Forecast scores for air operations reflect wind and, for roughly the first three days, sea fog. Low cloud is excluded, which biases those scores high.</li>
+<li>Wave model error is material near thresholds. Barge offload falls from 100 to 0 over 0.5 m, and mean absolute error at most buoys was 0.2 to 0.4 m on 28–30 December 2026.</li>
+<li>Tides, currents, precipitation and daylight are not modeled.</li>
+<li>Forecast skill declines beyond about five days.</li></ul>
+<h3>Buoy observations and model verification</h3><div id="buoys"></div>
+<h3>Airport observations (METAR)</h3><div id="obs"></div>
+<h3>Sources</h3><p class="s">Buoys: <a href="https://opendata.cwa.gov.tw/">Central Weather Administration, Taiwan</a>. Wave forecast: <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Wind and fog: <a href="https://www.met.no/en">MET Norway</a> (CC BY 4.0). Airport observations: <a href="https://aviationweather.gov/">NOAA Aviation Weather Center</a>. Typhoon warnings: <a href="https://www.metoc.navy.mil/jtwc/jtwc.html">Joint Typhoon Warning Center</a>. Climatology: ERA5 waves through Open-Meteo, <a href="https://power.larc.nasa.gov/">NASA POWER</a> wind. Scores are derived from these data.</p>
+<p class="s">Independent analysis. Not an official forecast or warning. <a href="https://github.com/dmeisner99/taiwan">Code and thresholds</a> are available on GitHub.</p></div>
 </div></section>
 <script src="score.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY="strait-gauge-limits-3",esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const F={wave:["Waves, open strait","m",.1],coastWave:["Waves near shore","m",.1],wind:["Wind, open strait","kn",1],coastWind:["Wind near shore","kn",1],landWind:["Wind ashore","kn",1],vis:["Visibility","km",.5],ceil:["Cloud base","ft",100],fog:["Fog cover","%",5]};
-const why={wave:"open-strait waves",coastWave:"near-shore waves",wind:"open-strait wind",coastWind:"near-shore wind",landWind:"wind ashore",vis:"visibility",ceil:"low cloud",fog:"fog"};
+const F={wave:["Open-strait waves","m",.1],coastWave:["Near-shore waves","m",.1],wind:["Open-strait wind","kn",1],coastWind:["Near-shore wind","kn",1],landWind:["Surface wind ashore","kn",1],vis:["Visibility","km",.5],ceil:["Cloud base","ft",100],fog:["Fog cover","%",5]};
+const why={wave:"open-strait waves",coastWave:"near-shore waves",wind:"open-strait wind",coastWind:"near-shore wind",landWind:"surface wind ashore",vis:"visibility",ceil:"low cloud",fog:"fog"};
 const bin=s=>s==null?"b0":s<=0?"b0":s<25?"b1":s<50?"b2":s<75?"b3":"b4",num=s=>s==null?"–":Math.round(s);
 let D,L,L0,Z,C,zone,sel=0,R;
 const when=(i,o={weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",...o}).format(new Date(Date.parse(D.start)+i*D.stepHours*36e5));
-const EX=[["pier","coastWave","In higher waves, ships moored to the pier move too much to unload vehicles."],["swim","coastWave","Vehicles that swim ashore are rated for rougher water than the barges."],["beach","vis","Crews need to see the shore and each other."],["airdrop","landWind","Strong wind near the ground injures and scatters jumpers."]];
+const EX=[["pier","coastWave","Relative motion between moored ships and the pier limits vehicle transfer."],["swim","coastWave","Amphibious vehicles are rated for a higher sea state than the offload barges."],["beach","vis","Approach and beach identification depend on visual range."],["airdrop","landWind","Surface wind increases landing injuries and dispersion."]];
 const val=(f,v,lim)=>f==="ceil"&&v>=10000?"no low cloud":f==="vis"&&v>=10?"10 km or more":`${f==="ceil"?Math.round(v).toLocaleString("en"):+(+v).toFixed(f.endsWith("Wave")||f==="wave"?2:f==="vis"||lim?1:0)} ${F[f][1]}`.replace(" %","%");
 const examples=()=>{const c=R[zone].conds[0],l=R[zone].land[0];$("xz").textContent=Z[zone].name.toLowerCase();
- $("ex").innerHTML=EX.filter(([o,f])=>L.ops[o]?.[f]).map(([o,f,w])=>{const[g,st]=L.ops[o][f],v=c[f],sc=Gauge.ramp(v,[g,st]),at=sc==null?null:sc>=100?7.5:sc<=0?92.5:15+.7*(100-sc),now=sc==null?"No reading now.":`Now ${val(f,v)}, which scores ${Math.round(sc)}.`;
-  return`<div class="ex"><h3>${esc(L.ops[o].name)}: ${F[f][0].toLowerCase()}</h3><p class="s">${w} ${now}</p><div class="ramp" role="img" aria-label="Scores 100 at ${val(f,g,1)}, 50 at ${val(f,(g+st)/2,1)} and 0 at ${val(f,st,1)}. ${now}">${at==null?"":`<i style="left:${at}%"></i>`}</div><div class="ticks" aria-hidden="true">${[[15,g,100],[50,(g+st)/2,50],[85,st,0]].map(([x,a,b])=>`<span style="left:${x}%"><b>${val(f,a,1)}</b>scores ${b}</span>`).join("")}</div></div>`}).join("");
+ $("ex").innerHTML=EX.filter(([o,f])=>L.ops[o]?.[f]).map(([o,f,w])=>{const[g,st]=L.ops[o][f],v=c[f],sc=Gauge.ramp(v,[g,st]),at=sc==null?null:sc>=100?7.5:sc<=0?92.5:15+.7*(100-sc),now=sc==null?"Current value unavailable.":`Current: ${val(f,v)} (score ${Math.round(sc)}).`;
+  return`<div class="ex"><h3>${esc(L.ops[o].name)}: ${F[f][0].toLowerCase()}</h3><p class="s">${w} ${now}</p><div class="ramp" role="img" aria-label="Score 100 at ${val(f,g,1)}, 50 at ${val(f,(g+st)/2,1)} and 0 at ${val(f,st,1)}. ${now}">${at==null?"":`<i style="left:${at}%"></i>`}</div><div class="ticks" aria-hidden="true">${[[15,g,100],[50,(g+st)/2,50],[85,st,0]].map(([x,a,b])=>`<span style="left:${x}%"><b>${val(f,a,1)}</b>score ${b}</span>`).join("")}</div></div>`}).join("");
  const op=L.ops[l.op],parts=op&&l.score!=null?Object.keys(F).filter(f=>op[f]&&c[f]!=null).map(f=>[F[f][0].toLowerCase(),val(f,c[f]),Math.round(Gauge.ramp(c[f],op[f]))]):[];
- $("work").innerHTML=parts.length?`<strong>Worked example, ${esc(Z[zone].name.toLowerCase())} zone now</strong>The hardest part of a landing at the moment is ${esc(op.name.toLowerCase())}. ${parts.map(([n,v,k])=>`${n[0].toUpperCase()+n.slice(1)}: ${esc(v)}, scores ${k}.`).join(" ")} The lowest score counts, so a full landing scores ${num(l.score)}.`:""};
+ $("work").innerHTML=parts.length?`<strong>Worked example: ${esc(Z[zone].name.toLowerCase())} zone, current conditions</strong>Controlling operation: ${esc(op.name.toLowerCase())}. Factor scores: ${parts.map(([n,v,k])=>`${n} ${esc(v)} (${k})`).join("; ")}. The lowest factor determines the result, giving a full-landing score of ${num(l.score)}.`:""};
 const calc=()=>{R={};for(const id in D.zones){const z=D.zones[id],n=z.wave.length,conds=[...Array(n).keys()].map(i=>Gauge.condition(z,i));
  const land=conds.map(c=>Gauge.scoreLanding(L,c)),ops={};for(const o in L.ops)ops[o]=conds.map(c=>Gauge.scoreOp(L.ops[o],c));
  R[id]={conds,land,ops,spell:Gauge.longestSpell(land.map(x=>x.score),L.workable,D.stepHours)}}};
 const arc=(a,b)=>{const p=t=>{const r=Math.PI*(1-t/100);return[120+96*Math.cos(r),120-96*Math.sin(r)].map(x=>x.toFixed(2)).join()};return`M${p(a)}A96,96 0 0 1 ${p(b)}`};
 $("dial").innerHTML=[[0,.6,"b0"],[1.6,24.4,"b1"],[25.6,49.4,"b2"],[50.6,74.4,"b3"],[75.6,100,"b4"]].map(([a,b,c])=>`<path class="${c}" d="${arc(a,b)}"/>`).join("")+`<line id="needle" x1="120" y1="120" x2="36" y2="120" style="transform-origin:120px 120px"/><circle cx="120" cy="120" r="8" fill="var(--ink)"/>`;
 const drawWave=()=>{if(!R)return;const s=$("wave"),w=s.clientWidth,h=112,v=D.zones[zone].coastWave,n=v.length,top=Math.max(4,...v)*1.08,x=i=>(i+.5)*w/n,y=a=>h-4-(h-20)*a/top,stop=L.ops.pier.coastWave[1],pts=v.map((a,i)=>a==null?"":`${x(i).toFixed(1)},${y(a).toFixed(1)}`).filter(Boolean).join(" ");
- s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.innerHTML=`<polygon points="${x(0)},${h-4} ${pts} ${x(n-1)},${h-4}" fill="var(--sea)"/><polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="0" x2="${w}" y1="${y(stop)}" y2="${y(stop)}" stroke="var(--mag)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="0" y="12">Near-shore waves to ${Math.max(...v).toFixed(1)} m. Dashed: barges stop at ${stop} m</text><line x1="${x(sel)}" x2="${x(sel)}" y1="18" y2="${h}" stroke="var(--ink)"/>`};
+ s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.innerHTML=`<polygon points="${x(0)},${h-4} ${pts} ${x(n-1)},${h-4}" fill="var(--sea)"/><polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="0" x2="${w}" y1="${y(stop)}" y2="${y(stop)}" stroke="var(--mag)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="0" y="12">Near-shore waves, max ${Math.max(...v).toFixed(1)} m. Dashed: barge limit, ${stop} m</text><line x1="${x(sel)}" x2="${x(sel)}" y1="18" y2="${h}" stroke="var(--ink)"/>`};
 const read=()=>{const r=R[zone],c=r.conds[sel],l=r.land[sel],wb=Gauge.buoyNow(D.zones[zone]);document.querySelectorAll(".cells i.on").forEach(e=>e.classList.remove("on"));document.querySelectorAll(".cells").forEach(e=>e.children[sel].classList.add("on"));
  const put=(k,v,u)=>v==null?"":`<div><strong>${esc(v)}${u}</strong><small>${k}</small></div>`;
- $("read").innerHTML=`<div class="t">${sel?when(sel):"Now"}${sel?" Taiwan time":""}</div>`+put("Full landing",num(l.score),"")+Object.keys(L.ops).filter(o=>!L.landing.includes(o)).map(o=>put(esc(L.ops[o].name),num(r.ops[o][sel].score),"")).join("")+put(!sel&&wb?esc(wb.name)+" buoy waves":"Near-shore waves",c.coastWave," m")+put("Open-strait waves",c.wave," m")+put("Near-shore wind",c.coastWind==null?null:Math.round(c.coastWind)," kn")+put("Visibility",c.vis==null?null:c.vis>=10?"10+":c.vis," km")+put("Cloud base",c.ceil==null||c.ceil>=10000?null:c.ceil," ft");
+ $("read").innerHTML=`<div class="t">${sel?when(sel):"Current conditions"}${sel?" Taiwan time":""}</div>`+put("Full landing",num(l.score),"")+Object.keys(L.ops).filter(o=>!L.landing.includes(o)).map(o=>put(esc(L.ops[o].name),num(r.ops[o][sel].score),"")).join("")+put(!sel&&wb?esc(wb.name)+" buoy waves":"Near-shore waves",c.coastWave," m")+put("Open-strait waves",c.wave," m")+put("Near-shore wind",c.coastWind==null?null:Math.round(c.coastWind)," kn")+put("Visibility",c.vis==null?null:c.vis>=10?"10+":c.vis," km")+put("Cloud base",c.ceil==null||c.ceil>=10000?null:c.ceil," ft");
  $("scrub").setAttribute("aria-valuetext",`${when(sel)}, landing score ${num(l.score)}`);drawWave()};
 const draw=()=>{const r=R[zone],l=r.land[0],need=L.sustainHours,h=r.spell.hours,n=r.land.length;
- $("tabs").innerHTML=Object.keys(D.zones).map(id=>`<button data-z="${id}" aria-pressed="${id===zone}">${esc(Z[id].name)}<span>${num(R[id].land[0].score)} now<br>${R[id].spell.hours} h spell</span></button>`).join("");
+ $("tabs").innerHTML=Object.keys(D.zones).map(id=>`<button data-z="${id}" aria-pressed="${id===zone}">${esc(Z[id].name)}<span>Score ${num(R[id].land[0].score)}<br>${R[id].spell.hours} h window</span></button>`).join("");
  $("needle").style.transform=`rotate(${1.8*(l.score??0)}deg)`;$("dial").setAttribute("aria-label",`Landing weather now scores ${num(l.score)} of 100 in the ${Z[zone].name} zone`);
- $("word").textContent=l.score==null?"No reading":l.score<=0?"Shut now":l.score<L.workable?"Poor now":h>=need?"Open":"Open briefly";
- $("why").textContent=l.score==null?"A needed value is missing.":l.score>=100?`Landing weather scores 100 of 100 in the ${Z[zone].name.toLowerCase()} zone.`:`Landing weather scores ${num(l.score)} of 100 in the ${Z[zone].name.toLowerCase()} zone, held down by ${new Intl.ListFormat("en").format(l.limits.map(f=>why[f]))}.`;
+ $("word").textContent=l.score==null?"Not available":l.score<=0?"Prohibitive":l.score<25?"Very unfavorable":l.score<50?"Unfavorable":l.score<75?"Marginal":"Favorable";
+ $("why").textContent=l.score==null?"A required observation is missing.":`Current full-landing score, ${Z[zone].name.toLowerCase()} zone: ${num(l.score)} of 100.${l.score>=100?" No limiting factor.":` Limiting factor${l.limits.length>1?"s":""}: ${l.limits.map(f=>why[f]).join(", ")}.`}`;
  $("bar").style.width=Math.min(100,100*h/need)+"%";
- $("spell").textContent=!h?`No workable spell in the next nine days. A landing is assumed to need ${need} hours.`:`Longest workable spell: ${h} hours of the ${need} a landing is assumed to need, ${r.spell.start?"from "+when(r.spell.start)+" Taiwan time":"starting now"}.`;
+ $("spell").textContent=(h?`Longest workable window in the nine-day forecast: ${h} h, ${r.spell.start?"from "+when(r.spell.start)+" Taiwan time":"already under way"}.`:"No workable window in the nine-day forecast.")+` Assumed requirement: ${need} h.`;
  const row=(name,arr,cls,note)=>`<div class="row ${cls}"><b>${esc(name)}<span>${note}</span></b><div class="cells">${arr.map(x=>`<i class="${bin(x.score)}"></i>`).join("")}</div></div>`,open=a=>Math.round(100*a.filter(x=>x.score>=L.workable).length/a.length)+"% workable";
  $("strip").innerHTML=row("Full landing",r.land,"main",open(r.land))+Object.keys(L.ops).map(o=>row(L.ops[o].name,r.ops[o],"",open(r.ops[o]))).join("");
  const ds=[];for(let i=0;i<n;i++){const d=when(i,{weekday:"short",day:"numeric"});ds.length&&ds.at(-1)[0]===d?ds.at(-1)[1]++:ds.push([d,1])}
@@ -135,10 +136,10 @@ const draw=()=>{const r=R[zone],l=r.land[0],need=L.sustainHours,h=r.spell.hours,
  $("scrub").max=n-1;$("scrub").value=sel;$("zn").textContent=Z[zone].name.toLowerCase();$("cw").textContent=`${C.waveMax} m waves and ${C.windMax} knots of wind`;
  const m=C.zones[zone].run3,top=Math.max(...m);$("months").innerHTML=m.map((v,i)=>`<div class="${i===3||i===9?"c":""}"><span>${Math.round(v)}</span><i style="height:${(82*v/top).toFixed(1)}%"></i><span>${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[i][innerWidth<620?"slice":"toString"](...(innerWidth<620?[0,1]:[]))}</span></div>`).join("");
  const tw=t=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(t)),bs=D.zones[zone].buoys??[];
- $("buoys").innerHTML=bs.map(b=>{const k=b.check,now=b.wave==null?"No reading in the last three hours.":`${b.wave} m waves${b.period==null?"":`, ${b.period} s apart`}${b.wind==null?"":`, wind ${Math.round(b.wind)} kn`} at ${tw(b.time)} Taiwan time.`;
-  return`<p><strong>${esc(b.name)}</strong>: ${now}${k?` Over the last ${k.hours} hourly readings the wave model ran ${Math.abs(k.bias)<.05?"about level":`${Math.abs(k.bias).toFixed(1)} m ${k.bias>0?"high":"low"}`}, with a typical miss of ${k.miss.toFixed(1)} m.`:""}</p>`}).join("")||"<p>No buoy data for this zone, so current waves come from the forecast model.</p>";
- $("obs").innerHTML=D.zones[zone].obs.map(o=>`<p><code>${esc(o.raw)}</code></p>`).join("")||"<p>None in the last three hours.</p>";examples();read()};
-const form=()=>{$("need").value=L.sustainHours;$("ops").innerHTML=Object.entries(L.ops).map(([o,v])=>`<div class="op"><h3>${esc(v.name)}</h3><p class="s">${esc(v.basis)}</p><div class="f s"><span></span><span>Good at</span><span>Stops at</span></div>${Object.keys(F).filter(f=>v[f]).map(f=>`<div class="f"><span>${F[f][0]}, ${F[f][1]}</span>${[0,1].map(k=>`<input type="number" inputmode="decimal" step="any" min="0" id="${o}-${f}-${k}" value="${v[f][k]}" aria-label="${esc(v.name)}, ${F[f][0]}, ${k?"stops at":"good at"}">`).join("")}</div>`).join("")}</div>`).join("")};
+ $("buoys").innerHTML=bs.map(b=>{const k=b.check,now=b.wave==null?"No observation in the past three hours.":`waves ${b.wave} m${b.period==null?"":`, period ${b.period} s`}${b.wind==null?"":`, wind ${Math.round(b.wind)} kn`} at ${tw(b.time)} Taiwan time.`;
+  return`<p><strong>${esc(b.name)}</strong>: ${now}${k?` Model verification, ${k.hours} hourly observations: bias ${k.bias>0?"+":k.bias<0?"−":""}${Math.abs(k.bias).toFixed(2)} m, mean absolute error ${k.miss.toFixed(2)} m.`:""}</p>`}).join("")||"<p>No buoy data available for this zone. Current waves come from the forecast model.</p>";
+ $("obs").innerHTML=D.zones[zone].obs.map(o=>`<p><code>${esc(o.raw)}</code></p>`).join("")||"<p>No reports in the past three hours.</p>";examples();read()};
+const form=()=>{$("need").value=L.sustainHours;$("ops").innerHTML=Object.entries(L.ops).map(([o,v])=>`<div class="op"><h3>${esc(v.name)}</h3><p class="s">${esc(v.basis)}</p><div class="f s"><span></span><span>Favorable</span><span>Prohibitive</span></div>${Object.keys(F).filter(f=>v[f]).map(f=>`<div class="f"><span>${F[f][0]}, ${F[f][1]}</span>${[0,1].map(k=>`<input type="number" inputmode="decimal" step="any" min="0" id="${o}-${f}-${k}" value="${v[f][k]}" aria-label="${esc(v.name)}, ${F[f][0]}, ${k?"prohibitive":"favorable"} threshold">`).join("")}</div>`).join("")}</div>`).join("")};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({need:L.sustainHours,ops:Object.fromEntries(Object.entries(L.ops).map(([o,v])=>[o,Object.fromEntries(Object.keys(F).filter(f=>v[f]).map(f=>[f,v[f]]))]))}))}catch{}};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return;if(s.need>0)L.sustainHours=s.need;for(const o in s.ops)for(const f in s.ops[o])if(L.ops[o]?.[f]&&s.ops[o][f].every(Number.isFinite))L.ops[o][f]=s.ops[o][f]}catch{}};
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b){zone=b.dataset.z;draw();$("tabs").querySelector(`[data-z="${zone}"]`).focus()}};
@@ -150,8 +151,8 @@ $("reset").onclick=()=>{L=structuredClone(L0);try{localStorage.removeItem(KEY)}c
 const j=async p=>{const r=await fetch(p,{cache:"no-cache"});if(!r.ok)throw new Error(p+" "+r.status);return r.json()};
 (async()=>{try{[D,L0,Z,C]=await Promise.all(["data/latest.json","limits.json","zones.json","data/climatology.json"].map(j));L=structuredClone(L0);load();calc();
  zone=Object.keys(R).sort((a,b)=>R[b].spell.hours-R[a].spell.hours||R[b].land[0].score-R[a].land[0].score)[0];form();draw();
- const age=(Date.now()-Date.parse(D.generated))/36e5,w=[];if(age>12)w.push(`This reading is ${Math.round(age)} hours old. Conditions have changed since.`);if(D.storms===null)w.push("Typhoon warnings could not be checked.");else if(D.storms.length)w.push("Active in the western Pacific: "+D.storms.join(", ")+".");if(D.errors.length)w.push("Some feeds failed: "+D.errors.join("; ")+".");$("warn").textContent=w.join(" ");
- $("stamp").textContent=`Read ${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",dateStyle:"medium",timeStyle:"short"}).format(new Date(D.generated))} Taiwan time.${D.storms?.length===0?" No typhoon warnings in the western Pacific.":""}`;
- const ro=new ResizeObserver(drawWave);ro.observe($("wave"))}catch(e){$("word").textContent="No data";$("why").textContent="The weather data didn't load. "+e.message}})();
+ const age=(Date.now()-Date.parse(D.generated))/36e5,w=[];if(age>12)w.push(`Data are ${Math.round(age)} hours old and may not reflect current conditions.`);if(D.storms===null)w.push("Tropical cyclone warning status unavailable.");else if(D.storms.length)w.push("Active tropical cyclones, western North Pacific: "+D.storms.join(", ")+".");if(D.errors.length)w.push("Data feeds unavailable: "+D.errors.join("; ")+".");$("warn").textContent=w.join(" ");
+ $("stamp").textContent=`Data as of ${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",dateStyle:"medium",timeStyle:"short"}).format(new Date(D.generated))} Taiwan time.${D.storms?.length===0?" No tropical cyclone warnings in the western North Pacific.":""}`;
+ const ro=new ResizeObserver(drawWave);ro.observe($("wave"))}catch(e){$("word").textContent="Data unavailable";$("why").textContent="The weather data could not be loaded. "+e.message}})();
 }
 </script></body></html>

@@ -1,17 +1,17 @@
 # Taiwan Strait weather gauge
 
-Rates how far current and forecast weather would allow a landing on Taiwan and other weather-dependent operations, using open data only. It covers three zones over nine days.
+An index of current and forecast weather conditions for a landing on Taiwan and other weather-dependent operations. It covers three zones over nine days and uses open data only.
 
-**Workable weather is not a sign of intent.** The gauge only says whether weather would stop an attempt.
+**The index measures weather conditions only. It supports no inference about intent or likelihood.**
 
-## How it scores
+## Method
 
-- Each factor has a *good* value (scores 100) and a *stop* value (scores 0), with a straight line between.
-- An operation scores as its **worst** factor.
-- A full landing scores as the worst of ship crossing, amphibious vehicles, landing craft and barge offload.
-- 50 or more counts as workable. A landing is assumed to need 72 hours in a row.
+- Each factor scores 100 at or better than its *favorable* threshold and 0 at or beyond its *prohibitive* threshold, with linear interpolation between them.
+- Each operation takes the score of its most limiting factor.
+- The full-landing score is the lowest of ship crossing, amphibious vehicles, landing craft and barge offload.
+- Scores of 50 or above are classed as workable. A landing is assumed to require 72 consecutive workable hours.
 
-All limits are in [`docs/limits.json`](docs/limits.json), each with its basis. The amphibious vehicle, hovercraft and barge wave limits draw on published sources about Chinese equipment. The rest are assumptions, so please challenge them.
+All thresholds are in [`docs/limits.json`](docs/limits.json) with their basis. The amphibious vehicle, hovercraft and barge wave thresholds draw on open-source reporting about Chinese equipment. The remainder are assumed.
 
 ## Data
 
@@ -24,9 +24,9 @@ All limits are in [`docs/limits.json`](docs/limits.json), each with its basis. T
 | 20-year baseline | ERA5 waves through Open-Meteo, NASA POWER (MERRA-2) wind | No |
 | Buoys, last 48 hours | Taiwan Central Weather Administration, dataset O-B0075-001 | Free key |
 
-The buoy key is read from the `CWA_API_KEY` environment variable, which the update workflow takes from the repository secret of the same name. Without it the gauge still runs, using model waves only.
+The buoy key is read from the `CWA_API_KEY` environment variable, which the update workflow takes from the repository secret of the same name. Without it, the gauge uses model waves only.
 
-Each update also compares the wave model with every buoy over the last 48 hours and shows the average error.
+Each update verifies the wave model against every buoy over the preceding 48 hours and reports bias and mean absolute error.
 
 NOAA's buoy feed had no stations in the strait when checked on 29 December 2026.
 
@@ -43,19 +43,19 @@ npx serve docs        # opens the page locally
 
 `.github/workflows/update.yml` refreshes the data every three hours and publishes `docs` to GitHub Pages at <https://dmeisner99.github.io/taiwan/>. Pages must be set to deploy from GitHub Actions under Settings, Pages.
 
-## Where the limits come from
+## Threshold sources
 
-- **Barges:** [CMSI Note 14](https://digital-commons.usnwc.edu/cmsi-notes/14/), US Naval War College. Sea state 3 may be the upper limit for offloading.
-- **Civilian landing craft:** [CMSI Note 18](https://digital-commons.usnwc.edu/cgi/viewcontent.cgi?article=1017&context=cmsi-notes). No limit is published; a smaller US craft is designed for sea state 3.
-- **Amphibious vehicles:** [USNI Proceedings, April 2026](https://www.usni.org/magazines/proceedings/2026/april/train-heavyweight-bout). Rated for sea state 4.
-- **Hovercraft:** [GlobalSecurity](https://www.globalsecurity.org/military/world/china/type-726-design.htm). Full speed up to sea state 3; no named source.
-- **Parachutes:** [US Army FM 90-26](https://www.globalsecurity.org/military/library/policy/army/fm/90-26/Appb.htm). 13 knots, gusts included.
+- **Barges:** [CMSI Note 14](https://digital-commons.usnwc.edu/cmsi-notes/14/), US Naval War College. Identifies sea state 3 as a possible upper limit for offload.
+- **Civilian landing craft:** [CMSI Note 18](https://digital-commons.usnwc.edu/cgi/viewcontent.cgi?article=1017&context=cmsi-notes). Describes the maximum sea state as unclear from public sources. A 42 m US craft designed for sea state 3 serves as a proxy.
+- **Amphibious vehicles:** [USNI Proceedings, April 2026](https://www.usni.org/magazines/proceedings/2026/april/train-heavyweight-bout). Reports a sea state 4 rating.
+- **Hovercraft:** [GlobalSecurity](https://www.globalsecurity.org/military/world/china/type-726-design.htm). Reports full speed up to sea state 3; unattributed.
+- **Parachute drops:** [US Army FM 90-26](https://www.globalsecurity.org/military/library/policy/army/fm/90-26/Appb.htm). US training limit of 13 knots, gusts included.
 
-## Known gaps
+## Limitations
 
-- Beach and barge work is scored on one near-shore point per zone, at a buoy. Ship crossings use one mid-strait point. Near-shore waves ran 20 to 29% lower than mid-strait in the 2022 to 2025 model record.
-- Current near-shore waves come from the buoy when it is reporting. Forecasts are model values. Neither is beach surf.
-- The seasonal baseline describes the open strait, so it understates calm days near shore.
-- Airport visibility and cloud count only toward the current reading. Low cloud isn't forecast, so later air scores run optimistic.
-- Tides, currents, rain and darkness aren't scored.
-- The scores haven't been tested against past exercises or landings. `history.csv` is there to make that possible.
+- Landing operations are assessed at one near-shore point per zone, co-located with a buoy. Crossings and patrols use one mid-strait point. Near-shore waves averaged 20 to 29% lower than mid-strait in the 2022 to 2025 model archive.
+- Current near-shore waves come from the buoy when available. Forecast values come from a numerical model. Neither represents surf at a specific beach.
+- The seasonal baseline describes the open strait and is conservative for coastal operations.
+- Airport visibility and cloud observations apply to the current assessment only. Low cloud is excluded from the forecast, which biases later air-operation scores high.
+- Tides, currents, precipitation and daylight are not modeled.
+- The scores have not been validated against past exercises or landings. `history.csv` records each assessment to support that work.
