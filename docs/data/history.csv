@@ -29,3 +29,6 @@ generated_utc,zone,landing_score,worst_part,worst_factor,longest_spell_h,open_wa
 2026-12-30T23:38:53.447Z,north,58,swim,fog,21,0.71,4.8,46757B,0.6,-0.05,0.43,6.8
 2026-12-30T23:38:53.447Z,central,22,swim,fog,12,0.49,4.8,,,,0.39,3.8
 2026-12-30T23:38:53.447Z,south,80,swim,fog,21,0.66,10.4,46778A,0.3,0.36,0.5,10.3
+2026-12-31T06:23:52.005Z,north,100,crossing,wave,27,0.58,8.8,46757B,0.5,0.06,0.36,11
+2026-12-31T06:23:52.005Z,central,100,crossing,wave,27,0.39,8.8,C6F01,0.5,-0.3,0.29,6
+2026-12-31T06:23:52.005Z,south,100,crossing,wave,21,0.6,10.1,46778A,0.2,0.38,0.43,10.2
