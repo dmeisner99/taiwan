@@ -38,3 +38,6 @@ generated_utc,zone,landing_score,worst_part,worst_factor,longest_spell_h,open_wa
 2026-12-31T23:37:38.547Z,north,0,swim,coastWind,27,2.82,30,46757B,1.9,-0.05,2.16,31.1
 2026-12-31T23:37:38.547Z,central,0,swim,coastWave,27,3.16,31.5,,,-0.19,2.62,36.8
 2026-12-31T23:37:38.547Z,south,0,swim,coastWind,30,2.68,30.3,46778A,1.5,0.33,2.32,32
+2027-01-01T06:56:20.716Z,north,0,swim,coastWind,30,3.54,29.9,46757B,1.9,0.04,2.62,32.3
+2027-01-01T06:56:20.716Z,central,0,swim,coastWave,33,3.82,31.5,C6F01,3.3,-0.13,2.92,36.2
+2027-01-01T06:56:20.716Z,south,0,swim,coastWind,36,3.12,29.2,46778A,1.6,0.38,2.75,31.1
